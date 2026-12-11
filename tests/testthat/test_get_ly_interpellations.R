@@ -1,5 +1,6 @@
 # Test basic functionality
 test_that("get_ly_interpellations basic functionality", {
+  skip_if_legacy_api_unavailable("interpellation")
   # Test basic retrieval with legislator
   results <- get_ly_interpellations(
     legislator = "趙天麟",
@@ -14,6 +15,7 @@ test_that("get_ly_interpellations basic functionality", {
 
 # Test data structure
 test_that("get_ly_interpellations returns correct data structure", {
+  skip_if_legacy_api_unavailable("interpellation")
   results <- get_ly_interpellations(
     legislator = "趙天麟",
     limit = 1
@@ -31,6 +33,7 @@ test_that("get_ly_interpellations returns correct data structure", {
 
 # Test pagination
 test_that("get_ly_interpellations pagination works", {
+  skip_if_legacy_api_unavailable("interpellation")
   # Get two consecutive pages
   page1 <- get_ly_interpellations(
     legislator = "趙天麟",
@@ -57,6 +60,7 @@ test_that("get_ly_interpellations pagination works", {
 
 # Test search functionality
 test_that("get_ly_interpellations search works", {
+  skip_if_legacy_api_unavailable("interpellation")
   # Search with keyword
   search_results <- get_ly_interpellations(
     query = "氫能",
@@ -73,6 +77,7 @@ test_that("get_ly_interpellations search works", {
 
 # Test error handling
 test_that("get_ly_interpellations handles errors", {
+  skip_if_legacy_api_unavailable("interpellation")
   # Test invalid page number
   expect_error(get_ly_interpellations(page = -1))
 

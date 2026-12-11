@@ -98,7 +98,7 @@ get_ly_legislators_by_term <- function(
   }
 
   # Base URL
-  base_url <- sprintf("https://ly.govapi.tw/legislator/%d", term)
+  base_url <- sprintf("https://ly.govapi.tw/v1/legislator/%d", term)
 
   # Query parameters
   query_params <- list(

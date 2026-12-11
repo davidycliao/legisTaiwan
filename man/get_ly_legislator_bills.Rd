@@ -58,7 +58,7 @@ Get Bill by legislator
 \section{API Details}{
 
 The function accesses the Legislative Yuan's open data API. The API endpoint
-format is: \code{https://ly.govapi.tw/legislator/{term}/{name}/propose_bill}
+format is: \code{https://ly.govapi.tw/v1/legislator/{term}/{name}/propose_bill}
 }
 
 \section{Data Usage}{

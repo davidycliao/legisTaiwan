@@ -1,4 +1,5 @@
 test_that("get_ly_legislators_by_term basic functionality", {
+  skip_if_legacy_api_unavailable("legislator/9")
   # Test basic retrieval
   results <- get_ly_legislators_by_term(term = 9, limit = 5)
 
@@ -20,6 +21,7 @@ test_that("get_ly_legislators_by_term parameter validation", {
 })
 
 test_that("get_ly_legislators_by_term metadata structure", {
+  skip_if_legacy_api_unavailable("legislator/9")
   results <- get_ly_legislators_by_term(term = 9, limit = 5)
 
   # Check metadata components
@@ -35,6 +37,7 @@ test_that("get_ly_legislators_by_term metadata structure", {
 })
 
 test_that("get_ly_legislators_by_term pagination", {
+  skip_if_legacy_api_unavailable("legislator/9")
   # Get two consecutive pages
   page1 <- get_ly_legislators_by_term(term = 9, page = 1, limit = 3)
   page2 <- get_ly_legislators_by_term(term = 9, page = 2, limit = 3)

@@ -1,5 +1,6 @@
 # Test basic functionality
 test_that("get_ly_legislator_bills basic functionality", {
+  skip_if_legacy_api_unavailable("legislator/9/王金平/propose_bill")
   # Test basic retrieval
   bills <- get_ly_legislator_bills(
     term = 9,
@@ -20,6 +21,7 @@ test_that("get_ly_legislator_bills basic functionality", {
 
 # Test data structure
 test_that("get_ly_legislator_bills returns correct data structure", {
+  skip_if_legacy_api_unavailable("legislator/9/王金平/propose_bill")
   bills <- get_ly_legislator_bills(
     term = 9,
     name = "王金平",
@@ -50,6 +52,7 @@ test_that("get_ly_legislator_bills validates parameters", {
 
 # Test pagination
 test_that("get_ly_legislator_bills pagination works", {
+  skip_if_legacy_api_unavailable("legislator/9/王金平/propose_bill")
   # Get two consecutive pages
   page1 <- get_ly_legislator_bills(
     term = 9,
@@ -81,6 +84,7 @@ test_that("get_ly_legislator_bills pagination works", {
 
 # Test data types
 test_that("get_ly_legislator_bills returns correct data types", {
+  skip_if_legacy_api_unavailable("legislator/9/王金平/propose_bill")
   bills <- get_ly_legislator_bills(
     term = 9,
     name = "王金平",
@@ -99,6 +103,7 @@ test_that("get_ly_legislator_bills returns correct data types", {
 
 # Test error handling
 test_that("get_ly_legislator_bills handles errors properly", {
+  skip_if_legacy_api_unavailable("legislator/9/王金平/propose_bill")
   # Test non-existent term/name combination
   expect_error(
     get_ly_legislator_bills(
@@ -119,6 +124,7 @@ test_that("get_ly_legislator_bills handles errors properly", {
 
 # Test empty results handling
 test_that("get_ly_legislator_bills handles empty results", {
+  skip_if_legacy_api_unavailable("legislator/9/王金平/propose_bill")
   # Test with unlikely combination
   result <- get_ly_legislator_bills(
     term = 9,
