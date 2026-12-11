@@ -83,7 +83,7 @@ get_ly_ivod <- function(
   }
 
   # Base URL
-  base_url <- "https://ly.govapi.tw/ivod"
+  base_url <- "https://ly.govapi.tw/v1/ivod"
 
   # Query parameters
   query_params <- list(

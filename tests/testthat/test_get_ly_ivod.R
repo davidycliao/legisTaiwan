@@ -1,4 +1,5 @@
 test_that("get_ly_ivod pagination works", {
+  skip_if_legacy_api_unavailable("ivod")
   # Get two consecutive pages
   page1 <- get_ly_ivod(term = 9, session_period = 1, page = 1, limit = 3)
   page2 <- get_ly_ivod(term = 9, session_period = 1, page = 2, limit = 3)
@@ -19,6 +20,7 @@ test_that("get_ly_ivod pagination works", {
 })
 
 test_that("get_ly_ivod data types are correct", {
+  skip_if_legacy_api_unavailable("ivod")
   videos <- get_ly_ivod(term = 9, session_period = 1, limit = 1)
 
   # Check data types of key columns
@@ -31,6 +33,7 @@ test_that("get_ly_ivod data types are correct", {
 })
 
 test_that("get_ly_ivod handles empty results", {
+  skip_if_legacy_api_unavailable("ivod")
   # Use invalid parameters to get empty results
   empty_results <- get_ly_ivod(term = 999, session_period = 999)
 
@@ -41,6 +44,7 @@ test_that("get_ly_ivod handles empty results", {
 })
 
 test_that("get_ly_ivod date formats are valid", {
+  skip_if_legacy_api_unavailable("ivod")
   videos <- get_ly_ivod(term = 9, session_period = 1, limit = 5)
 
   # Check date format
@@ -52,6 +56,7 @@ test_that("get_ly_ivod date formats are valid", {
 })
 
 test_that("get_ly_ivod field content is valid", {
+  skip_if_legacy_api_unavailable("ivod")
   videos <- get_ly_ivod(term = 9, session_period = 1, limit = 5)
 
   # Check no NULL values in critical fields
@@ -67,6 +72,7 @@ test_that("get_ly_ivod field content is valid", {
 
 
 test_that("get_ly_ivod metadata is consistent", {
+  skip_if_legacy_api_unavailable("ivod")
   videos <- get_ly_ivod(term = 9, session_period = 1, limit = 5)
 
   # Check metadata consistency
@@ -81,6 +87,7 @@ test_that("get_ly_ivod metadata is consistent", {
 })
 
 test_that("get_ly_ivod URL formats are valid", {
+  skip_if_legacy_api_unavailable("ivod")
   videos <- get_ly_ivod(term = 9, session_period = 1, limit = 1)
 
   # Check URL format

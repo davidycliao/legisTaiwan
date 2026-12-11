@@ -23,6 +23,7 @@ test_that("parameter validation works", {
 })
 
 test_that("basic functionality works", {
+  skip_if_legacy_api_unavailable("legislator/9/王金平")
   # 測試基本功能
   result <- get_ly_legislator_detail(
     term = 9,
@@ -52,6 +53,7 @@ test_that("basic functionality works", {
 })
 
 test_that("invalid term/name combination returns error", {
+  skip_if_legacy_api_unavailable("legislator/9/王金平")
   expect_error(
     get_ly_legislator_detail(
       term = 999,
