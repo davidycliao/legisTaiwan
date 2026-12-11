@@ -63,7 +63,7 @@ get_ly_legislator_detail <- function(
   if (!is.character(name)) stop("name must be character")
 
   # Base URL with path parameters
-  base_url <- sprintf("https://ly.govapi.tw/legislator/%d/%s", term, name)
+  base_url <- sprintf("https://ly.govapi.tw/v1/legislator/%d/%s", term, name)
 
   if (show_progress) {
     cat(sprintf("Fetching details for legislator %s (term %d)...\n", name, term))

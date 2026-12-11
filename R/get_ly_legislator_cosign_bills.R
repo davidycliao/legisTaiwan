@@ -95,7 +95,7 @@ get_ly_legislator_cosign_bills <- function(
   }
 
   # Base URL
-  base_url <- sprintf("https://ly.govapi.tw/legislator/%d/%s/cosign_bill", term, name)
+  base_url <- sprintf("https://ly.govapi.tw/v1/legislator/%d/%s/cosign_bill", term, name)
 
   # Query parameters
   query_params <- list(

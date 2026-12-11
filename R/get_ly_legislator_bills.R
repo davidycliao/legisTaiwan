@@ -42,7 +42,7 @@
 #'
 #' @section API Details:
 #' The function accesses the Legislative Yuan's open data API. The API endpoint
-#' format is: \code{https://ly.govapi.tw/legislator/{term}/{name}/propose_bill}
+#' format is: \code{https://ly.govapi.tw/v1/legislator/{term}/{name}/propose_bill}
 #'
 #' @section Data Usage:
 #' The returned data can be used for:
@@ -111,7 +111,7 @@ get_ly_legislator_bills <- function(
   }
 
   # Base URL
-  base_url <- sprintf("https://ly.govapi.tw/legislator/%d/%s/propose_bill", term, name)
+  base_url <- sprintf("https://ly.govapi.tw/v1/legislator/%d/%s/propose_bill", term, name)
 
   # Query parameters
   query_params <- list(
