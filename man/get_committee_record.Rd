@@ -8,7 +8,7 @@
 get_committee_record(term = 10, session_period = NULL, verbose = TRUE)
 }
 \arguments{
-\item{term}{numeric or null. Data is available only from the 8th term.
+\item{term}{numeric or NULL. Data is available from the 10th term.
 The default is set to 10. Provides agenda items reviewed in committee meetings
 (from the 10th term, 1st session onwards).}
 
@@ -16,16 +16,17 @@ The default is set to 10. Provides agenda items reviewed in committee meetings
 \code{review_session_info()} provides each session period's available options based on the
 Minguo (Taiwan) calendar.}
 
-\item{verbose}{logical. This indicates whether \code{get_executive_response} should
+\item{verbose}{logical. This indicates whether \code{get_committee_record} should
 print a detailed output during data retrieval. Default is TRUE.}
 }
 \value{
 A list containing:
-\item{\code{title}}{Records of questions answered by executives}
+\item{\code{title}}{Records of agenda items reviewed in committees}
 \item{\code{query_time}}{Time of query}
 \item{\code{retrieved_number}}{Total number of observations}
 \item{\code{retrieved_term}}{Queried term}
-\item{\code{url}}{Retrieved JSON URL}
+\item{\code{url}}{Actual JSON or official CSV data source}
+\item{\code{api_url}}{Original JSON query, included only when an archive was used}
 \item{\code{variable_names}}{Variables of the tibble dataframe}
 \item{\code{manual_info}}{Official manual, \url{https://data.ly.gov.tw/getds.action?id=46}; or use get_variable_info("get_committee_record")}
 \item{\code{data}}{A tibble dataframe with variables:
@@ -34,6 +35,8 @@ A list containing:
 \item{\code{sessionPeriod}}{Session}
 \item{\code{meetingNo}}{Meeting number}
 \item{\code{billNo}}{Bill number}
+\item{\code{billName}}{Bill name}
+\item{\code{docUrl}}{Related document URL}
 \item{\code{selectTerm}}{Term selection filter}
 }
 }
@@ -45,6 +48,12 @@ The Records of Reviewed Items in the Committees
 \code{get_committee_record} provides a list which includes \code{title},
 \code{query_time}, \code{retrieved_number}, \code{retrieved_term}, \code{url}, \code{variable_names},
 \code{manual_info}, and \code{data}.
+When the JSON endpoint returns an empty array and one term and session are
+explicitly specified, the function checks the official dataset's usage page
+for that exact CSV archive. It does not guess download URLs or combine
+multipart archives. The archive is checked for schema, parsing and scope
+errors. \code{url} identifies the actual data source; \code{api_url} is included only
+when an archive was used, preserving the original JSON query as provenance.
 }
 \note{
 To access the user manual and more information about the data frame's variables,
@@ -53,8 +62,10 @@ please refer to \code{get_variable_info("get_committee_record")} or check the AP
 This provides agenda items reviewed in committee meetings (from the 10th term, 1st session onwards).
 }
 \examples{
+\dontrun{
 ## Query the committee record by term and session period.
 get_committee_record(term = 10, session_period = 1)
+}
 
 }
 \seealso{

@@ -13,6 +13,8 @@ calculate_bill_trends(stats)
 \describe{
 \item{term}{Legislative term number}
 \item{count}{Number of bills in that term}
+\item{start_date, end_date}{Optional observation-period dates, as Date,
+POSIXct, or ISO date strings. Both are needed to calculate bills per day.}
 }
 }
 \item{meet$terms}{Data frame containing meeting information:
@@ -38,10 +40,19 @@ A data frame containing the following columns:
 Calculates various trend metrics for legislative bills, including bills per meeting
 and bills per day, by joining bill and meeting statistics across terms.
 }
+\details{
+Daily rates use the inclusive observation period supplied in
+\code{stats$bill$terms$start_date} and \code{stats$bill$terms$end_date}.
+They are \code{NA} when these dates are unavailable, missing, or reversed.
+\code{get_tly_stat()} does not currently supply a bill observation period,
+so its daily rates are \code{NA}. The last meeting dates of adjacent terms
+are not used to infer bill observation periods.
+Bills per meeting is \code{NA} when the meeting count is zero or unavailable.
+}
 \examples{
 \dontrun{
 # Get statistics and calculate trends
-stats <- get_ly_stat()
+stats <- get_tly_stat()
 trends <- calculate_bill_trends(stats)
 
 # View trend analysis

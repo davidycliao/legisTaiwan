@@ -1,5 +1,57 @@
 # `legisTaiwan` 0.2.2
 
+## Development fixes
+
+- Recover scoped historical committee records and speech videos from the
+  officially linked CSV archive when the corresponding API returns empty data.
+  Preserve source provenance, filter speech dates locally, and report archive
+  schema, download or multipart errors instead of returning partial results.
+- Propagate HTTP 200 JSON error envelopes consistently across v2 bill,
+  committee, meeting and statistics queries. Add real API tests for missing
+  committees and excessive page depth, plus verified legacy bill date ranges.
+- Route speech-video queries to the current official dataset (ID 421) for
+  recent terms and to ID 148 for historical records. Send unpadded session
+  values to the new endpoint, validate query ranges before downloading, and
+  require ambiguous ranges spanning both archives to be split explicitly.
+- Translate committee category labels to the numeric filter codes required by
+  the live API. Added opt-in v2 integration tests for filters, paging, identity
+  consistency and empty results, and corrected the legacy question test to use
+  a term/session available in the current official dataset.
+- Filter caucus records by the requested dates after downloading: the live
+  government API can include unrelated records and concatenate multiple ROC
+  dates. Preserve the source fields and include a record when any meeting date
+  falls within the requested inclusive range.
+- Audited testthat assertions, including public error paths, response metadata,
+  explicit JSON nulls, fixture teardown and seeded test order. Added an offline
+  network guard and a strict runner with JUnit/CSV reports, plus CI for the
+  minimum supported and current testthat versions. Enabled live tests now fail
+  on errors instead of silently skipping programming failures.
+- Added offline tests for legacy data, all meeting queries, statistics,
+  analysis, utilities, and v2 progress and error paths. Coverage CI now generates
+  HTML, CSV, and Cobertura reports, enforces a 90% line-coverage minimum, and
+  uploads the report with the current Codecov action.
+- Coverage regression tests also corrected single-day video rates, undefined
+  meeting completion rates, missing-date validation, and the legacy bill manual
+  link and optional-proposer summary.
+- Removed deprecated tidyselect column access from statistics retrieval and made
+  unexpected test warnings fail the installed-package test suite.
+- Migrated legislator, legislator bill, interpellation, and IVOD queries from
+  retired v1 endpoints to API v2, adapting the Chinese field names and current
+  pagination format while retaining the public result column names.
+- Corrected `per_page` queries to send the API's `limit` parameter and handled
+  missing committee meeting locations and conveners without losing the batch.
+- Allowed same-day date ranges, retained the session filter when querying bills
+  across terms, and corrected session ordering. Session downloads now use the
+  curl package with TLS verification instead of a platform-specific shell command.
+- Corrected collaboration-network distances and defined finite centrality for
+  small or empty networks. Daily bill rates now require explicit observation
+  dates and return `NA` when these dates are unavailable.
+- Added deterministic API and analysis regression tests, enabled discovery of
+  the cosign bill tests, and made live integration tests opt-in with
+  `LEGISTAIWAN_LIVE_TESTS=true` and `NOT_CRAN=true`.
+- Updated API and publication links, corrected statistics examples, and guarded
+  examples that require live network access. Restored standard CI check flags.
+
 
 ## Major Changes
 

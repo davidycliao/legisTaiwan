@@ -28,7 +28,7 @@ get_ly_interpellations(
 
 \item{session_period}{An integer specifying the session period}
 
-\item{session_times}{An integer specifying the session times}
+\item{session_times}{An integer specifying the meeting number within the session}
 
 \item{meet_id}{A string specifying the meeting ID, using the API's own
 meeting-type label (in Chinese) combined with term-session-times numbers
@@ -36,7 +36,7 @@ meeting-type label (in Chinese) combined with term-session-times numbers
 
 \item{query}{A string to search in interpellation reasons or content}
 
-\item{show_progress}{A logical value indicating whether to show progress bar (default: TRUE)}
+\item{show_progress}{A logical value indicating whether to show progress information (default: TRUE)}
 }
 \value{
 A list with two components:
@@ -100,5 +100,5 @@ head(search_results$interpellations)
 
 }
 \seealso{
-\url{https://ly.govapi.tw/} for API documentation
+\url{https://github.com/openfunltd/ly.govapi.tw-v2} for API documentation
 }

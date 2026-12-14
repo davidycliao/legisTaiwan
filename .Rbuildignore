@@ -19,3 +19,7 @@
 ^CRAN-SUBMISSION$
 ^\.codefactor\.yml$
 ^LICENSE\.md$
+^coverage$
+^tools/coverage\.R$
+^tools/test\.R$
+^test-results$

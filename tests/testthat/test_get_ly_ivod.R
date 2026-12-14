@@ -1,89 +1,57 @@
-test_that("get_ly_ivod pagination works", {
-  # Get two consecutive pages
-  page1 <- get_ly_ivod(term = 9, session_period = 1, page = 1, limit = 3)
-  page2 <- get_ly_ivod(term = 9, session_period = 1, page = 2, limit = 3)
-
-  # Check page metadata
-  expect_equal(page1$metadata$current_page, 1)
-  expect_equal(page2$metadata$current_page, 2)
-
-  # Check different content
-  expect_false(identical(
-    page1$ivods$id[1],
-    page2$ivods$id[1]
-  ))
-
-  # Check consistent row count
-  expect_equal(nrow(page1$ivods), 3)
-  expect_equal(nrow(page2$ivods), 3)
+test_that("IVOD reads current v2 fields including nested meeting data", {
+  calls <- local_ly_api_fixture("ivods")
+  result <- get_ly_ivod(term = 11, session_period = 6, limit = 1, show_progress = FALSE)
+  expect_equal(calls$requests[[1]]$url, "https://ly.govapi.tw/v2/ivods")
+  expect_equal(calls$requests[[1]]$query, list(page = 1, limit = 1, "\u5c46" = 11, "\u6703\u671f" = 6))
+  expect_equal(result$metadata$per_page, 1)
+  expect_identical(result$ivods$id, "17897")
+  expect_match(result$ivods$url, "^https://ivod[.]ly[.]gov[.]tw/Play/")
+  expect_identical(result$ivods$duration, 3840L)
+  expect_identical(result$ivods$video_length, "01:04:00")
+  expect_identical(result$ivods$term, 11L)
+  expect_identical(result$ivods$session_period, 6L)
+  expect_equal(result$ivods$meet_id, "\u59d4\u54e1\u6703-11-6-20-10")
+  expect_equal(result$ivods$date, "2026-12-14")
+  expect_match(result$ivods$meeting_time, "^2026-12-14T09:00:00")
 })
 
-test_that("get_ly_ivod data types are correct", {
-  videos <- get_ly_ivod(term = 9, session_period = 1, limit = 1)
-
-  # Check data types of key columns
-  expect_type(videos$ivods$id, "character")
-  expect_type(videos$ivods$url, "character")
-  expect_type(videos$ivods$meeting_name, "character")
-  expect_type(videos$ivods$duration, "integer")
-  expect_type(videos$ivods$term, "integer")
-  expect_type(videos$ivods$session_period, "integer")
+test_that("IVOD tolerates null optional fields and meeting data", {
+  local_ly_api_fixture("ivods", transform = function(data, query) {
+    data$ivods[[1]]["\u6703\u8b70\u8cc7\u6599"] <- list(NULL)
+    data$ivods[[1]]["\u5f71\u7247\u9577\u5ea6"] <- list(NULL)
+    data$ivods[[1]]["video_url"] <- list(NULL)
+    data
+  })
+  result <- get_ly_ivod(show_progress = FALSE)
+  expect_equal(nrow(result$ivods), 1L)
+  expect_identical(result$ivods$term, NA_integer_)
+  expect_identical(result$ivods$duration, NA_integer_)
+  expect_identical(result$ivods$video_length, NA_character_)
+  expect_identical(result$ivods$video_url, NA_character_)
 })
 
-test_that("get_ly_ivod handles empty results", {
-  # Use invalid parameters to get empty results
-  empty_results <- get_ly_ivod(term = 999, session_period = 999)
-
-  # Check empty dataframe structure
-  expect_s3_class(empty_results$ivods, "data.frame")
-  expect_equal(nrow(empty_results$ivods), 0)
-  expect_equal(empty_results$metadata$total, 0)
+test_that("IVOD pagination and empty result types are stable", {
+  calls <- local_ly_api_fixture("ivods", transform = function(data, query) {
+    data$page <- query$page; data$limit <- query$limit
+    if (query$page == 2) { data$ivods <- list(); data$total <- 0L; data$total_page <- 0L }
+    data
+  })
+  first <- get_ly_ivod(show_progress = FALSE)
+  empty <- get_ly_ivod(page = 2, limit = 3, show_progress = FALSE)
+  expect_equal(calls$requests[[2]]$query$page, 2)
+  expect_equal(empty$metadata$current_page, 2)
+  expect_equal(empty$metadata$per_page, 3)
+  expect_equal(nrow(empty$ivods), 0L)
+  expect_equal(empty$metadata$total, 0L)
+  expect_identical(names(empty$ivods), names(first$ivods))
+  expect_type(empty$ivods$duration, "integer")
+  expect_type(empty$ivods$id, "character")
 })
 
-test_that("get_ly_ivod date formats are valid", {
-  videos <- get_ly_ivod(term = 9, session_period = 1, limit = 5)
-
-  # Check date format
-  expect_true(all(grepl("^\\d{4}-\\d{2}-\\d{2}$", videos$ivods$date)))
-
-  # Check time format
-  expect_true(all(grepl("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\+\\d{2}:\\d{2}$",
-                        videos$ivods$meeting_time)))
-})
-
-test_that("get_ly_ivod field content is valid", {
-  videos <- get_ly_ivod(term = 9, session_period = 1, limit = 5)
-
-  # Check no NULL values in critical fields
-  critical_fields <- c("id", "meeting_name", "date", "term", "session_period")
-  for(field in critical_fields) {
-    expect_false(any(is.na(videos$ivods[[field]])))
-  }
-
-  # Check term and session values
-  expect_true(all(videos$ivods$term > 0))
-  expect_true(all(videos$ivods$session_period > 0))
-})
-
-
-test_that("get_ly_ivod metadata is consistent", {
-  videos <- get_ly_ivod(term = 9, session_period = 1, limit = 5)
-
-  # Check metadata consistency
-  expect_gte(videos$metadata$total, nrow(videos$ivods))
-  expect_gte(videos$metadata$total_page, 1)
-  expect_equal(videos$metadata$per_page, 5)
-
-  # Check filters used
-  expect_named(videos$metadata$filters_used)
-  expect_equal(videos$metadata$filters_used$term, 9)
-  expect_equal(videos$metadata$filters_used$sessionPeriod, 1)
-})
-
-test_that("get_ly_ivod URL formats are valid", {
-  videos <- get_ly_ivod(term = 9, session_period = 1, limit = 1)
-
-  # Check URL format
-  expect_match(videos$ivods$url, "^https://ivod\\.ly\\.gov\\.tw/Play/")
-  expect_match(videos$ivods$video_url, "^https://")
+test_that("IVOD validates optional filters and pagination", {
+  local_mocked_bindings(GET = function(...) stop("Unexpected HTTP"), .package = "httr")
+  expect_error(get_ly_ivod(term = "9"), "term must be numeric")
+  expect_error(get_ly_ivod(session_period = 0), "positive integer")
+  expect_error(get_ly_ivod(page = c(1, 2)), "positive integer")
+  expect_error(get_ly_ivod(limit = NULL), "limit must be numeric")
 })

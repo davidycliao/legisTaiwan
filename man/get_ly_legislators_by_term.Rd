@@ -14,7 +14,7 @@ get_ly_legislators_by_term(term, page = 1, limit = 20, show_progress = TRUE)
 
 \item{limit}{integer. Number of records per page (default: 20)}
 
-\item{show_progress}{logical. Whether to display progress bar and summary statistics (default: TRUE)}
+\item{show_progress}{logical. Whether to display progress information (default: TRUE)}
 }
 \value{
 A list with two components:
@@ -47,14 +47,8 @@ of legislators and pagination information.
 \details{
 Get Legislative Yuan Legislators by Term
 
-The function includes a progress bar and detailed summary statistics when
-show_progress is TRUE. The summary includes:
-\describe{
-\item{Total Statistics}{Total number of legislators}
-\item{Pagination}{Current page and total pages}
-\item{Page Size}{Records per page}
-\item{Distribution}{Party and area distribution (if available)}
-}
+Uses the v2 list endpoint and maps its fields to the package's existing
+English column names. Multi-valued list columns are returned as comma-separated strings.
 }
 \examples{
 \dontrun{

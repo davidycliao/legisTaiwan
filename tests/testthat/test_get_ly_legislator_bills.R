@@ -1,132 +1,55 @@
-# Test basic functionality
-test_that("get_ly_legislator_bills basic functionality", {
-  # Test basic retrieval
-  bills <- get_ly_legislator_bills(
-    term = 9,
-    name = "王金平",
-    limit = 5
-  )
-
-  # Check return structure
-  expect_type(bills, "list")
-  expect_named(bills, c("metadata", "bills"))
-  expect_s3_class(bills$bills, "data.frame")
-
-  # Check metadata structure
-  expect_type(bills$metadata, "list")
-  expect_named(bills$metadata,
-               c("total", "total_page", "current_page", "per_page"))
+test_that("get_ly_legislator_bills forwards v2 role filters and normalizes bill fields", {
+  calls <- local_ly_api_fixture("bills")
+  result <- get_ly_legislator_bills(9, "\u738b\u91d1\u5e73", limit = 1, show_progress = FALSE)
+  expect_equal(calls$requests[[1]]$url, "https://ly.govapi.tw/v2/bills")
+  expect_equal(calls$requests[[1]]$query[["\u63d0\u6848\u4eba"]], "\u738b\u91d1\u5e73")
+  expect_equal(calls$requests[[1]]$query[["\u5c46"]], 9)
+  expect_equal(calls$requests[[1]]$query$limit, 1)
+  expect_named(result, c("metadata", "bills"))
+  expect_named(result$bills, c("billNo", "\u8b70\u6848\u540d\u7a31", "\u63d0\u6848\u55ae\u4f4d", "\u8b70\u6848\u72c0\u614b", "\u8b70\u6848\u985e\u5225",
+                              "\u63d0\u6848\u4f86\u6e90", "meet_id", "\u6703\u671f", "\u5b57\u865f", "\u63d0\u6848\u7de8\u865f", "\u5c46\u671f", "mtime"))
+  expect_identical(result$bills$billNo, "1071004070200700")
+  expect_identical(result$bills$mtime, "2024-01-18T20:55:57+08:00")
+  expect_identical(result$bills[["\u5c46\u671f"]], 9L)
+  expect_identical(result$bills[["\u6703\u671f"]], 6L)
+  expect_identical(result$bills[["\u8b70\u6848\u540d\u7a31"]], "\u300c\u5b97\u6559\u57fa\u672c\u6cd5\u8349\u6848\u300d\uff0c\u8acb\u5be9\u8b70\u6848\u3002")
+  expect_equal(result$metadata$total, 4)
+  expect_equal(result$metadata$per_page, 1)
 })
 
-# Test data structure
-test_that("get_ly_legislator_bills returns correct data structure", {
-  bills <- get_ly_legislator_bills(
-    term = 9,
-    name = "王金平",
-    limit = 1
-  )
-
-  # Check required columns
-  expected_columns <- c(
-    "billNo", "議案名稱", "提案單位", "議案狀態",
-    "議案類別", "提案來源", "meet_id", "會期",
-    "字號", "提案編號", "屆期", "mtime"
-  )
-
-  expect_true(all(expected_columns %in% names(bills$bills)))
+test_that("get_ly_legislator_bills forwards pagination", {
+  calls <- local_ly_api_fixture("bills", transform = function(data, query) {
+    data$page <- query$page; data$limit <- query$limit; data
+  })
+  result <- get_ly_legislator_bills(9, "\u738b\u91d1\u5e73", page = 2, limit = 3, show_progress = FALSE)
+  expect_equal(calls$requests[[1]]$query$page, 2)
+  expect_equal(result$metadata$current_page, 2)
+  expect_equal(result$metadata$per_page, 3)
 })
 
-# Test parameter validation
-test_that("get_ly_legislator_bills validates parameters", {
-  # Test missing parameters
-  expect_error(get_ly_legislator_bills())
-  expect_error(get_ly_legislator_bills(term = 9))
-  expect_error(get_ly_legislator_bills(name = "王金平"))
-
-  # Test invalid parameter types
-  expect_error(get_ly_legislator_bills(term = "9", name = "王金平"))
-  expect_error(get_ly_legislator_bills(term = 9, name = 123))
+test_that("get_ly_legislator_bills keeps nullable and empty bill schemas stable", {
+  local_ly_api_fixture("bills", transform = function(data, query) {
+    data$bills[[1]]["\u63d0\u6848\u55ae\u4f4d/\u63d0\u6848\u59d4\u54e1"] <- list(NULL)
+    data$bills[[1]]["\u8cc7\u6599\u6293\u53d6\u6642\u9593"] <- list(NULL)
+    if (query$page == 2) { data$bills <- list(); data$total <- 0L; data$total_page <- 0L }
+    data
+  })
+  result <- get_ly_legislator_bills(9, "\u738b\u91d1\u5e73", show_progress = FALSE)
+  expect_identical(result$bills[["\u63d0\u6848\u55ae\u4f4d"]], NA_character_)
+  expect_identical(result$bills$mtime, NA_character_)
+  empty <- get_ly_legislator_bills(9, "\u738b\u91d1\u5e73", page = 2, show_progress = FALSE)
+  expect_equal(nrow(empty$bills), 0L)
+  expect_equal(empty$metadata$total, 0L)
+  expect_identical(names(empty$bills), names(result$bills))
+  expect_type(empty$bills[["\u5c46\u671f"]], "integer")
 })
 
-# Test pagination
-test_that("get_ly_legislator_bills pagination works", {
-  # Get two consecutive pages
-  page1 <- get_ly_legislator_bills(
-    term = 9,
-    name = "王金平",
-    page = 1,
-    limit = 3
-  )
-
-  page2 <- get_ly_legislator_bills(
-    term = 9,
-    name = "王金平",
-    page = 2,
-    limit = 3
-  )
-
-  # Check pagination metadata
-  expect_equal(page1$metadata$current_page, 1)
-  expect_equal(page2$metadata$current_page, 2)
-  expect_equal(nrow(page1$bills), 3)
-
-  # Check different content
-  if(nrow(page2$bills) > 0) {
-    expect_false(identical(
-      page1$bills$billNo[1],
-      page2$bills$billNo[1]
-    ))
-  }
-})
-
-# Test data types
-test_that("get_ly_legislator_bills returns correct data types", {
-  bills <- get_ly_legislator_bills(
-    term = 9,
-    name = "王金平",
-    limit = 1
-  )
-
-  if(nrow(bills$bills) > 0) {
-    # Check column types
-    expect_type(bills$bills$billNo, "character")
-    expect_type(bills$bills$議案名稱, "character")
-    expect_type(bills$bills$提案單位, "character")
-    expect_type(bills$bills$會期, "integer")
-    expect_type(bills$bills$屆期, "integer")
-  }
-})
-
-# Test error handling
-test_that("get_ly_legislator_bills handles errors properly", {
-  # Test non-existent term/name combination
-  expect_error(
-    get_ly_legislator_bills(
-      term = 999,
-      name = "不存在的立委"
-    )
-  )
-
-  # Test invalid page number
-  expect_error(
-    get_ly_legislator_bills(
-      term = 9,
-      name = "王金平",
-      page = -1
-    )
-  )
-})
-
-# Test empty results handling
-test_that("get_ly_legislator_bills handles empty results", {
-  # Test with unlikely combination
-  result <- get_ly_legislator_bills(
-    term = 9,
-    name = "不太可能存在的立委",
-    limit = 5
-  )
-
-  # Check empty structure
-  expect_equal(nrow(result$bills), 0)
-  expect_equal(result$metadata$total, 0)
+test_that("get_ly_legislator_bills validates inputs before sending requests", {
+  local_mocked_bindings(GET = function(...) stop("Unexpected HTTP"), .package = "httr")
+  expect_error(get_ly_legislator_bills(), "term parameter is required")
+  expect_error(get_ly_legislator_bills(9), "name parameter is required")
+  expect_error(get_ly_legislator_bills("9", "\u738b\u91d1\u5e73"), "term must be numeric")
+  expect_error(get_ly_legislator_bills(9, 123), "name must be character")
+  expect_error(get_ly_legislator_bills(9, "\u738b\u91d1\u5e73", page = -1), "positive integer")
+  expect_error(get_ly_legislator_bills(9, "\u738b\u91d1\u5e73", limit = 1.5), "positive integer")
 })

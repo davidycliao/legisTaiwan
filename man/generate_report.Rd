@@ -67,11 +67,11 @@ Presents the information in a formatted text output.
 \examples{
 \dontrun{
 # Generate full statistics report
-stats <- get_ly_stat()
+stats <- get_tly_stat()
 generate_report(stats)
 
 # View specific sections
-stats <- get_ly_stat()
+stats <- get_tly_stat()
 cat("\nBill Statistics:\n")
 cat(sprintf("Total Bills: \%d\n", stats$bill$total))
 

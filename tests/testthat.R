@@ -8,4 +8,4 @@
 
 library(testthat)
 library(legisTaiwan)
-test_check("legisTaiwan")
+test_check("legisTaiwan", stop_on_warning = TRUE)

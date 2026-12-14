@@ -72,7 +72,7 @@ bills <- get_ly_legislator_cosign_bills(
 # Print results
 print(paste("Total cosigned bills:", bills$metadata$total))
 print("Latest cosigned bill:")
-print(bills$bills[1, c("billName", "billStatus")])  # actual columns are named in Chinese
+head(bills$bills)  # bill names and status columns are named in Chinese
 
 # Get second page of results
 bills_page2 <- get_ly_legislator_cosign_bills(

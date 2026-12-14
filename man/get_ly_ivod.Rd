@@ -22,7 +22,7 @@ get_ly_ivod(
 
 \item{session_period}{integer. Session period}
 
-\item{show_progress}{logical. Whether to display progress bar (default: TRUE)}
+\item{show_progress}{logical. Whether to display progress information (default: TRUE)}
 }
 \value{
 A list containing two components:

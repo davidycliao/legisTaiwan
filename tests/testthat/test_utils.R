@@ -10,9 +10,11 @@ test_that("check_date", {
   expect_equal(check_date("1020521"), as.Date("2013-05-21"))
 })
 
-test_that("api_check", {
-  expect_equal(api_check(check_date(1031020), check_date(1031025)),
-               api_check(check_date(1031020), check_date(1031025)))
+test_that("api_check accepts inclusive ranges and rejects reversed dates", {
+  expect_no_error(api_check(check_date(1031020), check_date(1031025)))
+  expect_no_error(api_check(check_date(1031020), check_date(1031020)))
+  expect_error(api_check(check_date(1031025), check_date(1031020)),
+               "should not be later than the end date", fixed = TRUE)
 })
 
 test_that("transformed_date_bill", {
@@ -21,8 +23,11 @@ test_that("transformed_date_bill", {
   expect_equal(transformed_date_bill("1020531"), as.Date("2013-05-31"))
 })
 
-test_that("website_availability2", {
-  expect_type(website_availability2(), "logical")
+test_that("website_availability2 checks a local page without network access", {
+  site <- tempfile(fileext = ".html")
+  writeLines("<html></html>", site)
+  expect_true(website_availability2(site))
+  unlink(site)
 })
 
 test_that("website_availability2", {

@@ -86,7 +86,7 @@ get_ly_bills <- function(
   # Build query parameters
   query_params <- list(
     page = page,
-    per_page = per_page,
+    limit = per_page,
     "\u5c46" = term,
     "\u6703\u671f" = session,
     "\u8b70\u6848\u985e\u5225" = bill_type,
@@ -126,7 +126,7 @@ get_ly_bills <- function(
 
   # Parse JSON response
   content <- httr::content(response, "text", encoding = "UTF-8")
-  data <- jsonlite::fromJSON(content, simplifyVector = FALSE)
+  data <- .ly_api_check_data(jsonlite::fromJSON(content, simplifyVector = FALSE))
 
   # Extract metadata
   metadata <- list(

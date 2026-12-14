@@ -14,3 +14,5 @@ test.Rmd
 .Rhistory
 .RData
 .Ruserdata
+/coverage/
+/test-results/

@@ -44,7 +44,7 @@ provides summary statistics.
 }
 \examples{
 \dontrun{
-stats <- get_ly_stat()
+stats <- get_tly_stat()
 bill_analysis <- analyze_bills(stats)
 
 # View the plot

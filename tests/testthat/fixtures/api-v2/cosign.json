@@ -1,0 +1,135 @@
+{
+  "total": 84,
+  "total_page": 84,
+  "page": 1,
+  "limit": 1,
+  "filter": {
+    "\u5c46": [
+      "9"
+    ],
+    "\u9023\u7f72\u4eba": [
+      "\u738b\u91d1\u5e73"
+    ]
+  },
+  "id_fields": [
+    "\u8b70\u6848\u7de8\u865f"
+  ],
+  "sort": [
+    "\u6700\u65b0\u9032\u5ea6\u65e5\u671f"
+  ],
+  "output_fields": [
+    "\u8b70\u6848\u7de8\u865f",
+    "\u76f8\u95dc\u9644\u4ef6",
+    "\u8b70\u6848\u540d\u7a31",
+    "\u63d0\u6848\u55ae\u4f4d/\u63d0\u6848\u59d4\u54e1",
+    "\u8b70\u6848\u72c0\u614b",
+    "\u8cc7\u6599\u6293\u53d6\u6642\u9593",
+    "\u5c46",
+    "\u8b70\u6848\u985e\u5225",
+    "\u63d0\u6848\u4f86\u6e90",
+    "\u6703\u8b70\u4ee3\u78bc",
+    "\u6703\u671f",
+    "\u5b57\u865f",
+    "\u63d0\u6848\u7de8\u865f",
+    "\u6cd5\u5f8b\u7de8\u865f",
+    "\u6700\u65b0\u9032\u5ea6\u65e5\u671f",
+    "\u63d0\u6848\u4eba",
+    "\u9023\u7f72\u4eba"
+  ],
+  "bills": [
+    {
+      "\u5c46": 9,
+      "\u8b70\u6848\u7de8\u865f": "1050222070202000",
+      "\u6703\u8b70\u4ee3\u78bc": "\u9662\u6703-9-1-2",
+      "\u6703\u8b70\u4ee3\u78bc:str": "\u7b2c9\u5c46\u7b2c1\u6703\u671f\u7b2c2\u6b21\u6703\u8b70",
+      "\u8cc7\u6599\u6293\u53d6\u6642\u9593": "2024-01-19T00:17:27+08:00",
+      "\u6700\u65b0\u9032\u5ea6\u65e5\u671f": "2019-12-06",
+      "\u6cd5\u5f8b\u7de8\u865f": [
+        "02106"
+      ],
+      "\u6cd5\u5f8b\u7de8\u865f:str": [
+        "\u53f0\u4e5d\u7dda\u9053\u8def\u6539\u5584\u5efa\u8a2d\u7279\u5225\u689d\u4f8b"
+      ],
+      "\u63d0\u6848\u55ae\u4f4d/\u63d0\u6848\u59d4\u54e1": "\u672c\u9662\u59d4\u54e1\u5f90\u699b\u851a\u7b4922\u4eba",
+      "\u8b70\u6848\u540d\u7a31": "\u300c\u53f0\u4e5d\u7dda\u9053\u8def\u6539\u5584\u5efa\u8a2d\u7279\u5225\u689d\u4f8b\u8349\u6848\u300d\uff0c\u8acb\u5be9\u8b70\u6848\u3002",
+      "\u76f8\u95dc\u9644\u4ef6": [
+        {
+          "\u7db2\u5740": "https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/09/01/02/LCEWA01_090102_00083.pdf",
+          "\u540d\u7a31": "\u95dc\u4fc2\u6587\u66f8PDF"
+        },
+        {
+          "\u7db2\u5740": "https://ppg.ly.gov.tw/ppg/download/agenda1/02/word/09/01/02/LCEWA01_090102_00083.doc",
+          "\u540d\u7a31": "\u95dc\u4fc2\u6587\u66f8DOC",
+          "HTML\u7d50\u679c": "https://v2.ly.govapi.tw/bills/1050222070202000/doc_html"
+        },
+        {
+          "\u7db2\u5740": "https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1082401980/1082401980_0_0.doc",
+          "\u540d\u7a31": "\u95dc\u4fc2\u6587\u66f8(\u542b\u5be9\u67e5\u5831\u544a)DOC1"
+        },
+        {
+          "\u7db2\u5740": "https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1082401980/1082401980_0_1.doc",
+          "\u540d\u7a31": "\u95dc\u4fc2\u6587\u66f8(\u542b\u5be9\u67e5\u5831\u544a)DOC2"
+        },
+        {
+          "\u7db2\u5740": "https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1082401980/1082401980_0_0.pdf",
+          "\u540d\u7a31": "\u95dc\u4fc2\u6587\u66f8(\u542b\u5be9\u67e5\u5831\u544a)PDF1"
+        },
+        {
+          "\u7db2\u5740": "https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1082401980/1082401980_0_1.pdf",
+          "\u540d\u7a31": "\u95dc\u4fc2\u6587\u66f8(\u542b\u5be9\u67e5\u5831\u544a)PDF2"
+        }
+      ],
+      "\u63d0\u6848\u4eba": [
+        "\u5f90\u699b\u851a",
+        "\u5b54\u6587\u5409"
+      ],
+      "\u9023\u7f72\u4eba": [
+        "\u8a31\u6bd3\u4ec1",
+        "\u5433\u5fd7\u63da",
+        "\u912d\u5929\u8ca1 Sra Kacaw",
+        "\u7c21\u6771\u660eUliw\uff0eQaljupayare",
+        "\u5ed6\u570b\u68dfSufin\u2027Siluko",
+        "\u5442\u7389\u73b2",
+        "\u66fe\u9298\u5b97",
+        "\u6797\u9e97\u87ec",
+        "\u9673\u5b9c\u6c11",
+        "\u674e\u5f65\u79c0",
+        "\u67ef\u5fd7\u6069",
+        "\u6797\u5fb7\u798f",
+        "\u8a31\u6dd1\u83ef",
+        "\u738b\u80b2\u654f",
+        "\u738b\u91d1\u5e73",
+        "\u8523\u842c\u5b89",
+        "\u5f35\u9e97\u5584",
+        "\u9673\u8d85\u660e",
+        "\u6797\u70ba\u6d32",
+        "\u9673\u96ea\u751f"
+      ],
+      "\u8b70\u6848\u72c0\u614b": "\u5be9\u67e5\u5b8c\u7562",
+      "\u8b70\u6848\u985e\u5225": "\u6cd5\u5f8b\u6848",
+      "\u63d0\u6848\u4f86\u6e90": "\u59d4\u54e1\u63d0\u6848",
+      "\u6703\u671f": 1,
+      "\u5b57\u865f": "\u9662\u7e3d\u7b2c1281\u865f\u59d4\u54e1\u63d0\u6848\u7b2c18315\u865f",
+      "\u63d0\u6848\u7de8\u865f": "1281\u59d418315",
+      "url": "https://ppg.ly.gov.tw/ppg/bills/1050222070202000/details"
+    }
+  ],
+  "supported_filter_fields": [
+    "\u5c46",
+    "\u6703\u671f",
+    "\u8b70\u6848\u6d41\u7a0b.\u72c0\u614b",
+    "\u8b70\u6848\u985e\u5225",
+    "\u63d0\u6848\u4eba",
+    "\u9023\u7f72\u4eba",
+    "\u6cd5\u5f8b\u7de8\u865f",
+    "\u8b70\u6848\u72c0\u614b",
+    "\u6703\u8b70\u4ee3\u78bc",
+    "\u63d0\u6848\u4f86\u6e90",
+    "\u8b70\u6848\u7de8\u865f",
+    "\u63d0\u6848\u7de8\u865f",
+    "\u5b57\u865f",
+    "\u6cd5\u689d\u7de8\u865f",
+    "\u63d0\u6848\u65e5\u671f",
+    "\u63d0\u6848\u55ae\u4f4d/\u63d0\u6848\u59d4\u54e1"
+  ]
+}

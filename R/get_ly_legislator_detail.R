@@ -51,39 +51,33 @@
 #' @importFrom jsonlite fromJSON
 #' @encoding UTF-8
 #' @export
-get_ly_legislator_detail <- function(
-    term,
-    name,
-    show_progress = TRUE
-) {
-  # Parameter validation
+get_ly_legislator_detail <- function(term, name, show_progress = TRUE) {
   if (missing(term)) stop("term parameter is required")
   if (missing(name)) stop("name parameter is required")
-  if (!is.numeric(term)) stop("term must be numeric")
-  if (!is.character(name)) stop("name must be character")
-
-  # Base URL with path parameters
-  base_url <- sprintf("https://ly.govapi.tw/legislator/%d/%s", term, name)
-
-  if (show_progress) {
-    cat(sprintf("Fetching details for legislator %s (term %d)...\n", name, term))
+  .ly_api_number(term, "term")
+  .ly_api_string(name, "name")
+  if (show_progress) cat("Fetching legislator details...\n")
+  path <- paste0("legislator/", term, "/", utils::URLencode(name, reserved = TRUE))
+  data <- .ly_api_get(path)
+  record <- data[["data"]]
+  if (!is.list(record)) stop("Invalid API legislator response", call. = FALSE)
+  fields <- .ly_api_legislator_fields()
+  for (field in c("term", "name")) {
+    identifier <- .ly_api_field(record, fields[[field]])
+    if (is.na(identifier) || !nzchar(trimws(identifier))) {
+      stop("Invalid API legislator response: missing ", field, " identifier", call. = FALSE)
+    }
   }
-
-  # Send GET request
-  response <- httr::GET(base_url)
-
-  # Check response status
-  if (httr::status_code(response) != 200) {
-    stop("API request failed with status code: ", httr::status_code(response))
+  result <- lapply(names(fields), function(field) {
+    .ly_api_field(record, fields[[field]],
+                  if (field %in% c("term", "bioId")) "integer" else "character")
+  })
+  names(result) <- names(fields)
+  # Preserve multi-valued detail fields instead of expanding them into rows.
+  for (field in c("committee", "degree", "experience")) {
+    value <- record[[fields[[field]][1L]]]
+    if (is.null(value)) value <- record[[field]]
+    result[[field]] <- if (is.null(value)) character() else unlist(value, use.names = FALSE)
   }
-
-  # Parse response
-  content <- httr::content(response, "text", encoding = "UTF-8")
-  data <- jsonlite::fromJSON(content)
-
-  if (show_progress) {
-    cat("Data retrieved successfully!\n")
-  }
-
-  return(data)
+  result
 }

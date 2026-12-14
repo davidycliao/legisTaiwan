@@ -13,7 +13,7 @@
 #'      \item{get_bills_2}{the records of legislators and the government proposals, see \url{https://data.ly.gov.tw/getds.action?id=6}}
 #'      \item{get_meetings}{the spoken meeting records, see \url{https://www.ly.gov.tw/Pages/List.aspx?nodeid=154}}
 #'      \item{get_caucus_meetings}{the meeting records of cross-caucus session, see \url{https://data.ly.gov.tw/getds.action?id=8}}
-#'      \item{get_speech_video}{the full video information of meetings and committees, see \url{https://data.ly.gov.tw/getds.action?id=148}}
+#'      \item{get_speech_video}{the current video information of meetings and committees, see \url{https://data.ly.gov.tw/getds.action?id=421}}
 #'      \item{get_public_debates}{the records of national public debates, see \url{https://data.ly.gov.tw/getds.action?id=7}}
 #'      \item{get_parlquestions}{the records of parliamentary questions, see \url{https://data.ly.gov.tw/getds.action?id=6}}
 #'      \item{get_executive_response}{the records of the questions answered by the executives, see \url{https://data.ly.gov.tw/getds.action?id=2}}
@@ -56,7 +56,7 @@ get_variable_info <- function(param_) {
     get_committee_record = "https://data.ly.gov.tw/getds.action?id=46",
     get_executive_response = "https://data.ly.gov.tw/getds.action?id=2",
     get_caucus_meetings = "https://data.ly.gov.tw/getds.action?id=8",
-    get_speech_video = "https://data.ly.gov.tw/getds.action?id=148",
+    get_speech_video = "https://data.ly.gov.tw/getds.action?id=421",
     get_bills_2 = "https://data.ly.gov.tw/getds.action?id=20",
     get_public_debates = "https://data.ly.gov.tw/getds.action?id=7"
   )
@@ -113,8 +113,8 @@ get_variable_info <- function(param_) {
 #'
 #' @details
 #' The review_session_info function produces a dataframe, displaying each session
-#' period in year formatted in Minguo calendar. This implementation uses
-#' system curl command with --insecure option to bypass SSL/TLS issues.
+#' period in year formatted in Minguo calendar. Downloads use the curl package
+#' with TLS certificate verification, and sessions are returned in chronological order.
 #'
 #' @param term numeric The term number (1-11) of Legislative Yuan
 #'
@@ -136,125 +136,61 @@ get_variable_info <- function(param_) {
 #' }
 #' @export
 review_session_info <- function(term) {
-  # Input validation
-  if(missing(term)) {
-    stop("Term parameter is required")
+  if (missing(term)) stop("Term parameter is required")
+  if (is.null(term)) {
+    stop("Term cannot be NULL. Please provide a valid term number (1-11).")
   }
-  attempt::stop_if(term, is.null,
-                   msg = "Term cannot be NULL. Please provide a valid term number (1-11).")
-  attempt::stop_if_not(term %in% 1:11,
-                       msg = paste("Invalid term:", term,
-                                   "\nPlease provide a term number between 1 and 11."))
-
-  # Check if curl is available on the system
-  curl_available <- system("which curl", intern = TRUE, ignore.stderr = TRUE)
-  if (length(curl_available) == 0) {
-    stop("The 'curl' command is not available on your system. Please install curl or use the RSelenium method.")
+  if (!is.numeric(term) || length(term) != 1L || is.na(term) ||
+      !(term %in% 1:11)) {
+    stop("Please provide a term number between 1 and 11.")
   }
 
-  # Construct URL for the specific term
-  url <- sprintf("https://npl.ly.gov.tw/do/www/appDate?status=0&expire=%02d&startYear=0",
-                 as.numeric(term))
+  url <- sprintf("https://npl.ly.gov.tw/do/www/appDate?status=0&expire=%02d&startYear=0", term)
 
   tryCatch({
-    # Download page using system curl with --insecure to bypass SSL issues
-    temp_file <- tempfile(fileext = ".html")
-    on.exit(unlink(temp_file), add = TRUE)  # Ensure temporary file is deleted on exit
-
-    # Build curl command with options:
-    # --insecure: Skip SSL certificate verification
-    # --max-time: Set maximum time allowed for transfer
-    # --retry: Number of retries if transfer fails
-    download_command <- sprintf('curl --insecure --max-time 30 --retry 3 "%s" -o "%s"', url, temp_file)
-
-    # Execute system command
     message("Downloading data from Legislative Yuan website...")
-    result <- suppressWarnings(system(download_command, intern = TRUE))
-
-    # Check if download was successful
-    if (!file.exists(temp_file) || file.size(temp_file) == 0) {
+    response <- curl::curl_fetch_memory(url, handle = curl::new_handle(timeout = 30))
+    if (response$status_code != 200L || length(response$content) == 0L) {
       stop("Failed to download the HTML content. The website might be down.")
     }
 
-    # Read and parse the HTML content
-    html_content <- xml2::read_html(temp_file)
-    html_ <- rvest::html_nodes(html_content, "*[class='section_wrapper']")
+    html <- xml2::read_html(response$content, encoding = "UTF-8")
+    xml2::xml_remove(rvest::html_nodes(html, "script, style"))
+    headers <- rvest::html_text2(rvest::html_nodes(html, ".tt_titlebar2 th"))
+    headers <- gsub("[[:space:]]", "", headers)
+    if (length(headers) != 2L) stop("Session table headers were not found.")
 
-    # Extract table headers
-    title <- stringr::str_split_1(
-      rvest::html_text2(
-        rvest::html_nodes(html_, "[class='tt_titlebar2']")
-      ),
-      "\t\r"
-    )[1:2]
-
-    # Extract table rows (both odd and even rows)
-    odd_rows <- rvest::html_text2(
-      rvest::html_nodes(html_, "[class='tt_listrow_odd']")
-    )
-    even_rows <- rvest::html_text2(
-      rvest::html_nodes(html_, "[class='tt_listrow_even']")
-    )
-
-    # Process data by removing whitespace
-    data <- lapply(
-      lapply(c(odd_rows, even_rows),
-             function(x) stringr::str_split_1(x, "\r\r")),
-      function(x) gsub("[[:space:]]", "", x)
-    )
-
-    # Create dataframe and set column names
-    df <- do.call(rbind, data)
-    colnames(df) <- title
-
-    # Ensure df is a proper dataframe
-    df <- as.data.frame(df, stringsAsFactors = FALSE)
-
-    # Clean JavaScript code from date field
-    # The date field often contains unwanted JavaScript that needs to be removed
-    col_index <- which(colnames(df) == "\u6703\u8b70\u8d77\u8fc4\u65e5")
-    if (length(col_index) > 0) {
-      df[, col_index] <- gsub("~if\\(.*\\).*", "~", df[, col_index])
+    # Read actual cells rather than relying on the page's incidental whitespace.
+    rows <- rvest::html_nodes(html, ".tt_listrow_odd, .tt_listrow_even")
+    data <- lapply(rows, function(row) {
+      cells <- rvest::html_nodes(row, "td")
+      if (length(cells) != 2L) stop("Unexpected session table row format.")
+      gsub("[[:space:]]", "", rvest::html_text2(cells))
+    })
+    df <- if (length(data) > 0L) {
+      as.data.frame(do.call(rbind, data), stringsAsFactors = FALSE)
+    } else {
+      as.data.frame(matrix(character(), nrow = 0L, ncol = 2L))
     }
+    names(df) <- headers
 
-    # Sort by session number to ensure proper ordering
-    # This section prevents "NAs introduced by coercion" warnings
-    col_index <- which(colnames(df) == "\u5c46\u671f\u6703\u671f")
-    if (length(col_index) > 0) {
-      # More robust method to extract and sort by session numbers
-      session_titles <- df[, col_index]
-
-      # Extract session numbers using a safer approach
-      session_numbers <- suppressWarnings({
-        sapply(session_titles, function(title) {
-          # Extract the main session number (not including special sessions)
-          match <- regexpr("\u7b2c([0-9]+)\u6703\u671f", title)
-          if (match > 0) {
-            start_pos <- match + 1  # Skip the ordinal-marker character
-            end_pos <- start_pos + attr(match, "match.length") - 3  # Exclude the session-period suffix
-            as.numeric(substr(title, start_pos, end_pos))
-          } else {
-            NA_real_  # Return NA for titles that don't match the pattern
-          }
-        })
-      })
-
-      # Create a sorting index that handles both regular and special sessions
-      # First by main session number, then by whether it's a special session
-      is_special_session <- grepl("\u81e8\u6642\u6703", session_titles)
-
-      if (any(!is.na(session_numbers))) {
-        sort_index <- order(is.na(session_numbers),  # NAs last
-                            session_numbers,         # Sort by main session number
-                            is_special_session)      # Regular sessions before special sessions
-        df <- df[sort_index, ]
+    session_col <- which(headers == "\u5c46\u671f\u6703\u671f")
+    if (length(session_col) == 1L && nrow(df) > 0L) {
+      titles <- df[[session_col]]
+      extract_number <- function(pattern, missing = NA_real_) {
+        matches <- regmatches(titles, regexec(pattern, titles))
+        vapply(matches, function(match) {
+          if (length(match) > 1L) as.numeric(match[2L]) else missing
+        }, numeric(1))
       }
+      session_numbers <- extract_number("\u7b2c([0-9]+)\u6703\u671f")
+      special_numbers <- extract_number("\u7b2c([0-9]+)\u6b21\u81e8\u6642\u6703", missing = 0)
+      df <- df[order(session_numbers, special_numbers, na.last = TRUE), , drop = FALSE]
     }
 
     message("Session information retrieved successfully.")
-    return(tibble::as_tibble(df))
-  },
-  error = function(e) {
-    stop(paste("Error retrieving session information:", e$message))
+    tibble::as_tibble(df)
+  }, error = function(e) {
+    stop(paste("Error retrieving session information:", conditionMessage(e)))
   })
 }

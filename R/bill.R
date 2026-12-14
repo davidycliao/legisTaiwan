@@ -104,20 +104,21 @@ get_bills <- function(start_date = NULL, end_date = NULL, proposer = NULL,
       if(isTRUE(verbose)) setTxtProgressBar(pb, 90)
 
       if(isTRUE(verbose)) {
+        proposer_names <- if ("billProposer" %in% names(df)) df[["billProposer"]] else character()
         setTxtProgressBar(pb, 100)
         close(pb)
         cat("\n\n")  # Add newlines after progress bar
         cat("====== Retrieved Information ======\n")
         cat("-----------------------------------\n")
         cat(" Retrieved URL: \n", set_api_url, "\n")
-        cat(" Total Unique Proposers:", length(unique(.clean_names(df$billProposer))), "\n")
+        cat(" Total Unique Proposers:", length(unique(.clean_names(proposer_names))), "\n")
         cat(" Retrieved date between:", as.character(check_date(start_date)),
             "and", as.character(check_date(end_date)), "\n")
         cat(" Retrieved Number: ", nrow(df), "\n")
 
         # Add bill statistics
-        if(!is.null(df$billProposer)) {
-          unique_proposers <- length(unique(.clean_names(df$billProposer)))
+        if("billProposer" %in% names(df)) {
+          unique_proposers <- length(unique(.clean_names(proposer_names)))
           cat(sprintf(" Total Unique Proposers: %d\n", unique_proposers))
         }
         cat("===================================\n")
@@ -229,12 +230,17 @@ get_bills_2 <- function(term = 8, session_period = NULL, verbose = TRUE) {
     pb <- txtProgressBar(min = 0, max = 100, style = 3)
   }
 
+  # Format the session independently so it also applies across all terms.
+  session_str <- if (is.null(session_period)) "" else sprintf("%02d", as.numeric(session_period))
+
   # If the term is not specified
   if (is.null(term)) {
     # Set the base API URL without specifying any term
-    set_api_url <- "https://data.ly.gov.tw/odw/ID20Action.action?term=&sessionPeriod=&sessionTimes=&meetingTimes=&billName=&billOrg=&billProposer=&billCosignatory=&fileType=json"
+    set_api_url <- paste0("https://data.ly.gov.tw/odw/ID20Action.action?term=&sessionPeriod=",
+                          session_str,
+                          "&sessionTimes=&meetingTimes=&billName=&billOrg=&billProposer=&billCosignatory=&fileType=json")
     # Display a notification message
-    message("The term is not defined...\nYou are now requesting full data from the API. Please ensure a stable internet connection until completion.\n")
+    message("The term is not defined...\nYou are now requesting data across all terms from the API. Please ensure a stable internet connection until completion.\n")
   } else {
     # Update progress bar to 20%
     if(isTRUE(verbose)) setTxtProgressBar(pb, 20)
@@ -247,8 +253,6 @@ get_bills_2 <- function(term = 8, session_period = NULL, verbose = TRUE) {
       if(isTRUE(verbose)) close(pb)
       stop("The API doesn't support querying multiple terms. Consider implementing batch processing. Please refer to the tutorial for guidance.")
     }
-    # Convert session period to two-digit format, if it's not NULL
-    session_str <- ifelse(is.null(session_period), "", sprintf("%02d", as.numeric(session_period)))
     # Construct the complete API URL
     set_api_url <- paste0("https://data.ly.gov.tw/odw/ID20Action.action?term=",
                           term, "&sessionPeriod=", session_str,
@@ -314,7 +318,7 @@ get_bills_2 <- function(term = 8, session_period = NULL, verbose = TRUE) {
         "retrieved_term" = term,
         "url" = set_api_url,
         "variable_names" = colnames(df),
-        "manual_info" = "https://data.ly.gov.tw/getds.action?id=2",
+        "manual_info" = "https://data.ly.gov.tw/getds.action?id=20",
         "data" = df
       )
       return(list_data)

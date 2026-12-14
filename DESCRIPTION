@@ -45,8 +45,8 @@ Suggests:
   rmarkdown,
   remotes,
   tidyverse,
-  testthat (>= 3.0.0)
-RoxygenNote: 7.3.2
+  testthat (>= 3.2.0)
+RoxygenNote: 7.3.3
 BugReports: https://github.com/davidycliao/legisTaiwan/issues
 URL: https://davidycliao.github.io/legisTaiwan/
 VignetteBuilder: knitr

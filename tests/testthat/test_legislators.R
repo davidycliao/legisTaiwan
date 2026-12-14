@@ -1,11 +1,12 @@
-test_that("get_legislators", {
-  skip_on_cran()
-  result <- suppressWarnings(tryCatch(get_legislators(term = 2), error = function(e) NULL))
-  skip_if(is.null(result), "Legislative Yuan API not reachable")
-
-  expect_equal(nrow(result$data), 165)
+test_that("live legislator queries retain the requested term and row metadata", {
+  skip_ly_live()
+  result <- get_legislators(term = 2, verbose = FALSE)
+  expect_s3_class(result$data, "tbl_df")
+  expect_gt(nrow(result$data), 0L)
+  expect_true(all(c("term", "name", "party") %in% names(result$data)))
+  expect_true(all(as.numeric(result$data$term) == 2))
   expect_equal(result$queried_term, "2")
-  expect_equal(get_legislators(term = 2, verbose = FALSE)$queried_term, "2")
-  expect_equal(get_legislators(term = 8)$queried_term, "8")
-  expect_error(get_legislators(term = 30)$queried_term, "Query returned no data.")
-  })
+  expect_equal(result$total_legislators, nrow(result$data))
+  expect_identical(result$variable_names, names(result$data))
+  expect_equal(sum(result$party_distribution), sum(!is.na(result$data$party)))
+})

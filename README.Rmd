@@ -77,12 +77,49 @@ library(legisTaiwan)
 
 <div style="text-align: justify; font-size: 1.1rem; line-height: 1.6; color: #333; max-width: 800px; margin: 1rem auto; padding: 0 1rem; font-family: 'Helvetica Neue', Arial, sans-serif;">
 
-- The Legislative Yuan API has transitioned from `https://ly.govapi.tw` to `https://v2.ly.govapi.tw`. While we are still supporting functions that use the legacy API, please note that according to official notice, the old API endpoint will not be maintained. We recommend users to gradually transition to [the newer functions](https://davidycliao.github.io/legisTaiwan/reference/index.html#api-v2-bills-and-committees) attached with API V2.
+- The `get_ly_*()` functions use the Legislative Yuan API v2 at `https://ly.govapi.tw/v2`, including the legislator, bill, interpellation, and IVOD functions. Functions accessing the Legislative Yuan's own open data service at `data.ly.gov.tw` remain available separately. See the [API function reference](https://davidycliao.github.io/legisTaiwan/reference/index.html).
 
 
 </div>
 
 
+
+### Development checks:
+
+Run the strict `testthat` suite from the repository root with:
+
+```sh
+Rscript tools/test.R test-results 20261214
+```
+
+This saves JUnit XML and per-test results, fails on unexpected warnings or
+uncollected test scripts, and checks that HTTP bindings and process settings are
+restored. Supported `testthat` versions with built-in shuffling also run the
+tests in a seeded random order. CI checks both testthat 3.2.0 and the latest
+release.
+
+The default tests use fixed API responses and run without network access.
+Live integration tests are optional and require both
+`LEGISTAIWAN_LIVE_TESTS=true` and `NOT_CRAN=true` in the R process environment.
+The upstream service may rate-limit requests or be unavailable.
+When enabled, integration test errors and warnings fail instead of being
+silently skipped. Offline tests reject API requests that have not been mocked.
+
+Measure line coverage locally with:
+
+```sh
+Rscript -e 'install.packages(c("covr", "DT"))'
+Rscript tools/coverage.R coverage 90
+```
+
+This runs the offline test suite and requires at least 90% line coverage across
+all package R code. It writes an HTML report with uncovered source lines,
+per-file CSV summaries, and a Cobertura XML report to `coverage/`. No runtime
+functions or lines are excluded from the coverage calculation. Line coverage
+does not guarantee that every combination of branches has been tested.
+
+GitHub Actions saves these reports as the `coverage-reports` artifact and uploads
+the XML report to Codecov using the repository's `CODECOV_TOKEN` secret.
 
 ### Support:
 
