@@ -184,7 +184,7 @@ get_caucus_meetings(start_date = "106/10/20", end_date = "107/03/10")
 #> [1] "the meeting records of cross-caucus session"
 #> 
 #> $query_time
-#> [1] "2026-07-21 06:51:35 CST"
+#> [1] "2026-12-14 05:01:38 UTC"
 #> 
 #> $retrieved_number
 #> [1] 27

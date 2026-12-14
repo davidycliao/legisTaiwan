@@ -13,5 +13,5 @@ check_internet(x = curl::has_internet())
 - x:
 
   The default value is
-  [`curl::has_internet()`](https://jeroen.r-universe.dev/curl/reference/nslookup.html),
+  [`curl::has_internet()`](https://rdrr.io/pkg/curl/man/nslookup.html),
   which activate the internet connectivity check.
