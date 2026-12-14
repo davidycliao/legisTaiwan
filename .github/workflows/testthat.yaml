@@ -11,19 +11,24 @@ permissions:
 
 jobs:
   testthat:
-    runs-on: ubuntu-latest
+    name: R ${{ matrix.r }} / testthat ${{ matrix.testthat }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        testthat: ['3.2.0', 'latest']
+        include:
+          - {os: ubuntu-24.04, r: '4.4', testthat: '3.2.0'}
+          - {os: ubuntu-latest, r: 'release', testthat: 'latest'}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       NOT_CRAN: "true"
       LEGISTAIWAN_LIVE_TESTS: "false"
+      EXPECTED_TESTTHAT_VERSION: ${{ matrix.testthat }}
     steps:
       - uses: actions/checkout@v6
       - uses: r-lib/actions/setup-r@v2
         with:
+          r-version: ${{ matrix.r }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
@@ -33,10 +38,23 @@ jobs:
           needs: check
       - name: Install minimum supported testthat
         if: matrix.testthat != 'latest'
-        run: remotes::install_version("testthat", version = "${{ matrix.testthat }}", upgrade = "never")
+        run: |
+          options(warn = 2)
+          remotes::install_version("testthat",
+            version = Sys.getenv("EXPECTED_TESTTHAT_VERSION"),
+            upgrade = "never", force = TRUE)
         shell: Rscript {0}
       - name: Run strict testthat suite
-        run: Rscript tools/test.R test-results 20261214
+        run: |
+          expected <- Sys.getenv("EXPECTED_TESTTHAT_VERSION")
+          actual <- as.character(utils::packageVersion("testthat"))
+          cat("Selected testthat:", actual, "| R:", as.character(getRversion()),
+              "| Library:", find.package("testthat"), "\n")
+          if (expected != "latest" && !identical(actual, expected)) {
+            stop("Expected testthat ", expected, ", but selected ", actual, call. = FALSE)
+          }
+          source("tools/test.R", echo = FALSE)
+        shell: Rscript {0}
       - name: Save test results
         if: always()
         uses: actions/upload-artifact@v7

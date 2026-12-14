@@ -112,8 +112,7 @@ coverage calculation. Line coverage does not guarantee that every
 combination of branches has been tested.
 
 GitHub Actions saves these reports as the `coverage-reports` artifact
-and uploads the XML report to Codecov using the repository’s
-`CODECOV_TOKEN` secret.
+and uploads the XML report to Codecov using GitHub OIDC authentication.
 
 ### Support:
 
