@@ -35,7 +35,7 @@ get_ly_ivod(
 
 - show_progress:
 
-  logical. Whether to display progress bar (default: TRUE)
+  logical. Whether to display progress information (default: TRUE)
 
 ## Value
 

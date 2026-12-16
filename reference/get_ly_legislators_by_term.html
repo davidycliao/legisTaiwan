@@ -101,7 +101,7 @@ of legislators and pagination information.</p>
 
 
 <dt id="arg-show-progress">show_progress<a class="anchor" aria-label="anchor" href="#arg-show-progress"></a></dt>
-<dd><p>logical. Whether to display progress bar and summary statistics (default: TRUE)</p></dd>
+<dd><p>logical. Whether to display progress information (default: TRUE)</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -146,21 +146,9 @@ of legislators and pagination information.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Get Legislative Yuan Legislators by Term</p>
-<p>The function includes a progress bar and detailed summary statistics when
-show_progress is TRUE. The summary includes:</p><dl><dt>Total Statistics</dt>
-<dd><p>Total number of legislators</p></dd>
-
-<dt>Pagination</dt>
-<dd><p>Current page and total pages</p></dd>
-
-<dt>Page Size</dt>
-<dd><p>Records per page</p></dd>
-
-<dt>Distribution</dt>
-<dd><p>Party and area distribution (if available)</p></dd>
-
-
-</dl></div>
+<p>Uses the v2 list endpoint and maps its fields to the package's existing
+English column names. Multi-valued list columns are returned as comma-separated strings.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index">

@@ -116,9 +116,9 @@ Returns structured data including metadata and detailed interpellation records.<
 
 
 <dt id="arg-session-times">session_times<a class="anchor" aria-label="anchor" href="#arg-session-times"></a></dt>
-<dd><p>An integer specifying the session times (meeting number).
-The API has no direct filter for this, so it requires <code>term</code> and
-<code>session_period</code> and is converted to a plenary <code>meet_id</code></p></dd>
+<dd><p>An integer specifying the meeting number within the session.
+This is sent directly to the API's meeting-number filter. Use <code>term</code> and
+<code>session_period</code> to narrow its scope when needed.</p></dd>
 
 
 <dt id="arg-meet-id">meet_id<a class="anchor" aria-label="anchor" href="#arg-meet-id"></a></dt>
@@ -129,11 +129,11 @@ meeting-type label (in Chinese) combined with term-session-times numbers
 
 <dt id="arg-query">query<a class="anchor" aria-label="anchor" href="#arg-query"></a></dt>
 <dd><p>A string for full-text search. Wrap it in double quotes
-(e.g. <code>'"keyword"'</code>) for an exact phrase match</p></dd>
+(e.g. <code>'"keyword"'</code>) for an exact phrase match.</p></dd>
 
 
 <dt id="arg-show-progress">show_progress<a class="anchor" aria-label="anchor" href="#arg-show-progress"></a></dt>
-<dd><p>A logical value indicating whether to show progress bar (default: TRUE)</p></dd>
+<dd><p>A logical value indicating whether to show progress information (default: TRUE)</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -195,7 +195,7 @@ meeting-type label (in Chinese) combined with term-session-times numbers
 </dl></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><a href="https://v2.ly.govapi.tw/swagger" class="external-link">https://v2.ly.govapi.tw/swagger</a> for API documentation</p></div>
+    <div class="dont-index"><p><a href="https://github.com/openfunltd/ly.govapi.tw-v2" class="external-link">https://github.com/openfunltd/ly.govapi.tw-v2</a> for API documentation</p></div>
     </div>
 
     <div class="section level2">

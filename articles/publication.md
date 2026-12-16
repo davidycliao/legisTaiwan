@@ -32,7 +32,7 @@ Taiwan](https://www.dropbox.com/scl/fi/n5wjjs063m3114c608ank/Electoral_Reform_an
 *unpublished working paper*
 
 **2024**
-**黃士豪**〈[文本分析的基礎建設：臺灣國會研究詞庫的建置與測試](https://www.tpsr.tw/zh-hant/zh-hant/paper/yan-jiu-ji-yao-wen-ben-fen-xi-de-ji-chu-jian-she-tai-wan-guo-hui-yan-jiu-ci-ku-de-jian)〉，《***台灣政治學刊***》，第27卷，第1期：119-177。
+**黃士豪**〈[文本分析的基礎建設：臺灣國會研究詞庫的建置與測試](https://www.tpsr.tw/zh-hant/node/1610)〉，《***台灣政治學刊***》，第27卷，第1期：119-177。
 
 **2023** **Isaac S. H. Huang** [Constituency Influence and Parliamentary
 Oversight Under Covid-19 Pandemic Experience from

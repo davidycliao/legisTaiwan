@@ -87,18 +87,19 @@ A list containing:
 
   period_days
 
-  :   Duration in days
+  :   Inclusive duration in days; NA for missing or reversed dates
 
   avg_daily_videos
 
-  :   Average videos per day
+  :   Average videos per day; NA when the observation period is
+      unavailable
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
 # Get statistics and analyze videos
-stats <- get_ly_stat()
+stats <- get_tly_stat()
 video_analysis <- analyze_ivod(stats)
 
 # View the plot

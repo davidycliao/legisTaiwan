@@ -131,18 +131,11 @@ public policies.</p>
 <h2 id="taiwan-legislative-yuan-api-v2">Taiwan Legislative Yuan API (v2)<a class="anchor" aria-label="anchor" href="#taiwan-legislative-yuan-api-v2"></a>
 </h2>
 <div style="text-align: justify">
-<p>The Legislative Yuan API is transitioning from
-<code>https://ly.govapi.tw</code> to
-<code>https://v2.ly.govapi.tw</code>. While we are maintaining support
-for functions that use the legacy API, please note that the old API
-endpoint will eventually be deprecated. We recommend users to gradually
-transition to the newer API versions as they become available.</p>
-<ul>
-<li>Legacy API (<code>ly.govapi.tw</code>) - Still functional but will
-not receive updates</li>
-<li>New API (<code>v2.ly.govapi.tw</code>) - Current active development
-and maintenance</li>
-</ul>
+<p>The <code>get_ly_*()</code> functions use the Legislative Yuan API v2
+at <code>https://ly.govapi.tw/v2</code>. The former v1 endpoints are no
+longer used by these functions. Functions that access the Legislative
+Yuan’s own open data service at <code>data.ly.gov.tw</code> remain
+available separately.</p>
 </div>
 <div class="section level3">
 <h3 id="statistical-information-統計資訊">Statistical Information (統計資訊)<a class="anchor" aria-label="anchor" href="#statistical-information-%E7%B5%B1%E8%A8%88%E8%B3%87%E8%A8%8A"></a>

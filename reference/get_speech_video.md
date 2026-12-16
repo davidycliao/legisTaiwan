@@ -2,8 +2,8 @@
 
 Retrieves video records and information of legislative meetings and
 committee sessions, including speech segments, meeting details, and
-video URLs. Data is available in both JSON and CSV formats from the 9th
-legislative term onwards.
+video URLs. Data is available in both JSON and CSV formats from the
+historical and current official datasets.
 
 ## Usage
 
@@ -22,8 +22,8 @@ get_speech_video(
 
 - term:
 
-  numeric or NULL. Legislative term number (e.g., 10). Data is available
-  from the 9th term onwards. Default is NULL.
+  numeric or NULL. Legislative term number (e.g., 10). Historical
+  coverage varies by dataset. Default is NULL.
 
 - session_period:
 
@@ -83,11 +83,15 @@ A list containing:
 
 - `format`:
 
-  data format ("json" or "csv")
+  requested API data format ("json" or "csv")
 
 - `url`:
 
-  retrieved API URL
+  retrieved API or official CSV archive URL
+
+- `api_url`:
+
+  original API URL, included only when an archive is used
 
 - `variable_names`:
 
@@ -164,27 +168,40 @@ A list containing:
 ## Details
 
 The function retrieves video information from legislative meetings and
-committee sessions. Data is available from the 9th legislative term
-onwards (2016, Minguo year 105). The date parameters must use the ROC
-calendar format with forward slashes. Data can be retrieved in either
-JSON or CSV format.
+committee sessions. Earlier queries use the historical dataset (ID 148);
+queries from the 10th term, 5th session onwards use the current dataset
+(ID 421). The date parameters must use the ROC calendar format with
+forward slashes. Data can be retrieved in either JSON or CSV format.
+Explicit term/session filters select the dataset when possible.
+Otherwise, dates select the dataset using the start of the 10th term,
+5th session (111/02/25, or 2022-02-25). Ranges spanning that boundary
+without sufficient term/session filters must be split into two calls at
+that date, so no archive is silently omitted. Original date parameters
+and returned columns are preserved. When the historical API returns a
+genuinely empty result and both term and session are specified, the
+function checks the official index for that exact term/session CSV
+archive. Archive rows are filtered to the requested inclusive dates. The
+requested `format` is retained, `url` identifies the actual CSV, and
+`api_url` identifies the empty API query. Archive download, schema, and
+date errors are reported explicitly; API failures or malformed responses
+do not trigger archive retrieval. Unscoped queries do not download all
+historical archives.
 
 ## Note
 
 For more details about the data variables and API information, use
 `get_variable_info("get_speech_video")` or visit:
-<https://data.ly.gov.tw/getds.action?id=148>
-
-Category: Provides video records of legislators' speech segments from
-plenary sessions and committee meetings (available from the 9th term,
-1st session, onwards).
+<https://data.ly.gov.tw/getds.action?id=148> (historical) or
+<https://data.ly.gov.tw/getds.action?id=421> (current). The 10th term
+session dates are listed at
+<https://npl.ly.gov.tw/do/www/appDate?status=0&expire=10&startYear=0>.
 
 ## See also
 
 - `get_variable_info("get_speech_video")`
 
 - Example API URL:
-  <https://data.ly.gov.tw/odw/ID148Action.action?term=10&sessionPeriod=4&meetingDateS=110/10/01&meetingDateE=110/10/30&meetingTime=&legislatorName=&fileType=csv>
+  <https://data.ly.gov.tw/odw/ID421Action.action?term=11&sessionPeriod=2&meetingDateS=113/10/01&meetingDateE=113/10/30&meetingTime=&legislatorName=&fileType=csv>
 
 ## Examples
 
@@ -192,25 +209,25 @@ plenary sessions and committee meetings (available from the 9th term,
 if (FALSE) { # \dontrun{
 # Query video information in JSON format
 videos <- get_speech_video(
-  term = 10,
-  session_period = 4,
-  start_date = "110/10/01",
-  end_date = "110/10/30"
+  term = 11,
+  session_period = 2,
+  start_date = "113/10/01",
+  end_date = "113/10/30"
 )
 
 # Query in CSV format
 videos_csv <- get_speech_video(
-  term = 10,
-  session_period = 4,
-  start_date = "110/10/01",
-  end_date = "110/10/30",
+  term = 11,
+  session_period = 2,
+  start_date = "113/10/01",
+  end_date = "113/10/30",
   format = "csv"
 )
 
 # Query without specifying term/session
 videos <- get_speech_video(
-  start_date = "110/10/01",
-  end_date = "110/10/30"
+  start_date = "113/10/01",
+  end_date = "113/10/30"
 )
 } # }
 ```

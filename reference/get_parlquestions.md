@@ -18,7 +18,7 @@ get_parlquestions(term = NULL, session_period = NULL, verbose = TRUE)
 - session_period:
 
   integer, numeric or NULL. Available options for the session is: 1, 2,
-  3, 4, 5, 6, 7, and 8. The default is set to 8
+  3, 4, 5, 6, 7, and 8. The default is NULL.
   [`review_session_info()`](https://davidycliao.github.io/legisTaiwan/reference/review_session_info.md)
   generates each session period available option period in Minguo
   (Taiwan) calendar.
@@ -96,8 +96,9 @@ A list containing:
 To retrieve the user manual and more information about variable of the
 data frame, please use `get_variable_info("get_parlquestions")` or visit
 the API manual at <https://data.ly.gov.tw/getds.action?id=6>. Category:
-Provides records of legislators' questions from the meeting agenda
-(available from the 8th term, 1st session, onwards).
+Provides records of legislators' questions from the meeting agenda The
+current official dataset lists availability from the 10th term, 1st
+session onwards.
 
 ## See also
 

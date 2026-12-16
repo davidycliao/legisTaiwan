@@ -28,8 +28,7 @@ get_ly_legislators_by_term(term, page = 1, limit = 20, show_progress = TRUE)
 
 - show_progress:
 
-  logical. Whether to display progress bar and summary statistics
-  (default: TRUE)
+  logical. Whether to display progress information (default: TRUE)
 
 ## Value
 
@@ -83,24 +82,9 @@ A list with two components:
 
 Get Legislative Yuan Legislators by Term
 
-The function includes a progress bar and detailed summary statistics
-when show_progress is TRUE. The summary includes:
-
-- Total Statistics:
-
-  Total number of legislators
-
-- Pagination:
-
-  Current page and total pages
-
-- Page Size:
-
-  Records per page
-
-- Distribution:
-
-  Party and area distribution (if available)
+Uses the v2 list endpoint and maps its fields to the package's existing
+English column names. Multi-valued list columns are returned as
+comma-separated strings.
 
 ## See also
 

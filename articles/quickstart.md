@@ -27,16 +27,10 @@ library(legisTaiwan)
 
 ## Taiwan Legislative Yuan API (v2)
 
-The Legislative Yuan API is transitioning from `https://ly.govapi.tw` to
-`https://v2.ly.govapi.tw`. While we are maintaining support for
-functions that use the legacy API, please note that the old API endpoint
-will eventually be deprecated. We recommend users to gradually
-transition to the newer API versions as they become available.
-
-- Legacy API (`ly.govapi.tw`) - Still functional but will not receive
-  updates
-- New API (`v2.ly.govapi.tw`) - Current active development and
-  maintenance
+The `get_ly_*()` functions use the Legislative Yuan API v2 at
+`https://ly.govapi.tw/v2`. The former v1 endpoints are no longer used by
+these functions. Functions that access the Legislative Yuan’s own open
+data service at `data.ly.gov.tw` remain available separately.
 
 ### Statistical Information (統計資訊)
 

@@ -1,8 +1,8 @@
 # Get Bill by legislator
 
-Retrieves comprehensive information for a specific legislator from the
-Legislative Yuan API. This includes personal details, committee
-assignments, educational background, and work experience.
+Retrieves bills proposed by a specific legislator from the Legislative
+Yuan v2 API. Results are filtered by the legislative term and proposer
+name.
 
 ## Usage
 
@@ -116,8 +116,7 @@ Get Bill by legislator
 ## API Details
 
 The function accesses the Legislative Yuan's open data API. The API
-endpoint format is:
-`https://ly.govapi.tw/legislator/{term}/{name}/propose_bill`
+endpoint format is: `https://ly.govapi.tw/v2/bills`
 
 ## Data Usage
 

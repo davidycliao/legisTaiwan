@@ -90,6 +90,10 @@ and bills per day, by joining bill and meeting statistics across terms.</p>
 <dt>count</dt>
 <dd><p>Number of bills in that term</p></dd>
 
+<dt>start_date, end_date</dt>
+<dd><p>Optional observation-period dates, as Date,
+POSIXct, or ISO date strings. Both are needed to calculate bills per day.</p></dd>
+
 
 </dl></dd>
 
@@ -129,12 +133,22 @@ and bills per day, by joining bill and meeting statistics across terms.</p>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Daily rates use the inclusive observation period supplied in
+<code>stats$bill$terms$start_date</code> and <code>stats$bill$terms$end_date</code>.
+They are <code>NA</code> when these dates are unavailable, missing, or reversed.
+<code><a href="get_tly_stat.html">get_tly_stat()</a></code> does not currently supply a bill observation period,
+so its daily rates are <code>NA</code>. The last meeting dates of adjacent terms
+are not used to infer bill observation periods.
+Bills per meeting is <code>NA</code> when the meeting count is zero or unavailable.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co"># Get statistics and calculate trends</span></span></span>
-<span class="r-in"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu">get_ly_stat</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_tly_stat.html">get_tly_stat</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">trends</span> <span class="op">&lt;-</span> <span class="fu">calculate_bill_trends</span><span class="op">(</span><span class="va">stats</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># View trend analysis</span></span></span>

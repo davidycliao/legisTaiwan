@@ -23,8 +23,9 @@ A dataframe containing session information
 Check Session Periods in Each Year (Minguo Calendar)
 
 The review_session_info function produces a dataframe, displaying each
-session period in year formatted in Minguo calendar. This implementation
-uses system curl command with –insecure option to bypass SSL/TLS issues.
+session period in year formatted in Minguo calendar. Downloads use the
+curl package with TLS certificate verification, and sessions are
+returned in chronological order.
 
 ## See also
 

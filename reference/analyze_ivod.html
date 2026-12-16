@@ -142,10 +142,10 @@ and time period coverage.</p>
 <dd><p>Formatted end date</p></dd>
 
 <dt>period_days</dt>
-<dd><p>Duration in days</p></dd>
+<dd><p>Inclusive duration in days; NA for missing or reversed dates</p></dd>
 
 <dt>avg_daily_videos</dt>
-<dd><p>Average videos per day</p></dd>
+<dd><p>Average videos per day; NA when the observation period is unavailable</p></dd>
 
 
 </dl></dd>
@@ -157,7 +157,7 @@ and time period coverage.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co"># Get statistics and analyze videos</span></span></span>
-<span class="r-in"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu">get_ly_stat</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_tly_stat.html">get_tly_stat</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">video_analysis</span> <span class="op">&lt;-</span> <span class="fu">analyze_ivod</span><span class="op">(</span><span class="va">stats</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># View the plot</span></span></span>

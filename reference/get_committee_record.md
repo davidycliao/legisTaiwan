@@ -12,9 +12,9 @@ get_committee_record(term = 10, session_period = NULL, verbose = TRUE)
 
 - term:
 
-  numeric or null. Data is available only from the 8th term. The default
-  is set to 10. Provides agenda items reviewed in committee meetings
-  (from the 10th term, 1st session onwards).
+  numeric or NULL. Data is available from the 10th term. The default is
+  set to 10. Provides agenda items reviewed in committee meetings (from
+  the 10th term, 1st session onwards).
 
 - session_period:
 
@@ -25,8 +25,8 @@ get_committee_record(term = 10, session_period = NULL, verbose = TRUE)
 
 - verbose:
 
-  logical. This indicates whether `get_executive_response` should print
-  a detailed output during data retrieval. Default is TRUE.
+  logical. This indicates whether `get_committee_record` should print a
+  detailed output during data retrieval. Default is TRUE.
 
 ## Value
 
@@ -34,7 +34,7 @@ A list containing:
 
 - `title`:
 
-  Records of questions answered by executives
+  Records of agenda items reviewed in committees
 
 - `query_time`:
 
@@ -50,7 +50,11 @@ A list containing:
 
 - `url`:
 
-  Retrieved JSON URL
+  Actual JSON or official CSV data source
+
+- `api_url`:
+
+  Original JSON query, included only when an archive was used
 
 - `variable_names`:
 
@@ -81,6 +85,14 @@ A list containing:
 
   :   Bill number
 
+  `billName`
+
+  :   Bill name
+
+  `docUrl`
+
+  :   Related document URL
+
   `selectTerm`
 
   :   Term selection filter
@@ -89,7 +101,14 @@ A list containing:
 
 `get_committee_record` provides a list which includes `title`,
 `query_time`, `retrieved_number`, `retrieved_term`, `url`,
-`variable_names`, `manual_info`, and `data`.
+`variable_names`, `manual_info`, and `data`. When the JSON endpoint
+returns an empty array and one term and session are explicitly
+specified, the function checks the official dataset's usage page for
+that exact CSV archive. It does not guess download URLs or combine
+multipart archives. The archive is checked for schema, parsing and scope
+errors. `url` identifies the actual data source; `api_url` is included
+only when an archive was used, preserving the original JSON query as
+provenance.
 
 ## Note
 
@@ -111,27 +130,8 @@ David Yen-Chieh Liao
 ## Examples
 
 ``` r
+if (FALSE) { # \dontrun{
 ## Query the committee record by term and session period.
 get_committee_record(term = 10, session_period = 1)
-#> 
-#> Input Format Information:
-#> ------------------------
-#> Term: Must be numeric (e.g., 8, 9, 10)
-#> Session Period: Must be numeric (1-8)
-#> ------------------------
-#> 
-#> Downloading committee records data...
-#> 
-  |                                                                   
-  |                                                             |   0%
-  |                                                                   
-  |============                                                 |  20%
-  |                                                                   
-  |========================                                     |  40%
-  |                                                                   
-  |=====================================                        |  60%
-  |                                                                   
-  |=================================================            |  80%
-#> 
-#> Error: The query is unavailable.
+} # }
 ```

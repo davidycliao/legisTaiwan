@@ -80,7 +80,7 @@
 
 
 <dl><dt id="arg-term">term<a class="anchor" aria-label="anchor" href="#arg-term"></a></dt>
-<dd><p>numeric or null. Data is available only from the 8th term.
+<dd><p>numeric or NULL. Data is available from the 10th term.
 The default is set to 10. Provides agenda items reviewed in committee meetings
 (from the 10th term, 1st session onwards).</p></dd>
 
@@ -92,7 +92,7 @@ Minguo (Taiwan) calendar.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p>logical. This indicates whether <code>get_executive_response</code> should
+<dd><p>logical. This indicates whether <code>get_committee_record</code> should
 print a detailed output during data retrieval. Default is TRUE.</p></dd>
 
 </dl></div>
@@ -100,7 +100,7 @@ print a detailed output during data retrieval. Default is TRUE.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list containing:</p>
 <dl><dt><code>title</code></dt>
-<dd><p>Records of questions answered by executives</p></dd>
+<dd><p>Records of agenda items reviewed in committees</p></dd>
 
 <dt><code>query_time</code></dt>
 <dd><p>Time of query</p></dd>
@@ -112,7 +112,10 @@ print a detailed output during data retrieval. Default is TRUE.</p></dd>
 <dd><p>Queried term</p></dd>
 
 <dt><code>url</code></dt>
-<dd><p>Retrieved JSON URL</p></dd>
+<dd><p>Actual JSON or official CSV data source</p></dd>
+
+<dt><code>api_url</code></dt>
+<dd><p>Original JSON query, included only when an archive was used</p></dd>
 
 <dt><code>variable_names</code></dt>
 <dd><p>Variables of the tibble dataframe</p></dd>
@@ -133,6 +136,12 @@ print a detailed output during data retrieval. Default is TRUE.</p></dd>
 <dt><code>billNo</code></dt>
 <dd><p>Bill number</p></dd>
 
+<dt><code>billName</code></dt>
+<dd><p>Bill name</p></dd>
+
+<dt><code>docUrl</code></dt>
+<dd><p>Related document URL</p></dd>
+
 <dt><code>selectTerm</code></dt>
 <dd><p>Term selection filter</p></dd>
 
@@ -144,7 +153,13 @@ print a detailed output during data retrieval. Default is TRUE.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>get_committee_record</code> provides a list which includes <code>title</code>,
 <code>query_time</code>, <code>retrieved_number</code>, <code>retrieved_term</code>, <code>url</code>, <code>variable_names</code>,
-<code>manual_info</code>, and <code>data</code>.</p>
+<code>manual_info</code>, and <code>data</code>.
+When the JSON endpoint returns an empty array and one term and session are
+explicitly specified, the function checks the official dataset's usage page
+for that exact CSV archive. It does not guess download URLs or combine
+multipart archives. The archive is checked for schema, parsing and scope
+errors. <code>url</code> identifies the actual data source; <code>api_url</code> is included only
+when an archive was used, preserving the original JSON query as provenance.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -164,29 +179,10 @@ This provides agenda items reviewed in committee meetings (from the 10th term, 1
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co">## Query the committee record by term and session period.</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co">## Query the committee record by term and session period.</span></span></span>
 <span class="r-in"><span><span class="fu">get_committee_record</span><span class="op">(</span>term <span class="op">=</span> <span class="fl">10</span>, session_period <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Input Format Information:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Term: Must be numeric (e.g., 8, 9, 10)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Session Period: Must be numeric (1-8)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Downloading committee records data...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 
-  |                                                                   
-  |                                                             |   0%
-  |                                                                   
-  |============                                                 |  20%
-  |                                                                   
-  |========================                                     |  40%
-  |                                                                   
-  |=====================================                        |  60%
-  |                                                                   
-  |=================================================            |  80%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> The query is unavailable.</span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -41,8 +41,8 @@ get_variable_info(param_)
 
   get_speech_video
 
-  :   the full video information of meetings and committees, see
-      <https://data.ly.gov.tw/getds.action?id=148>
+  :   the current video information of meetings and committees, see
+      <https://data.ly.gov.tw/getds.action?id=421>
 
   get_public_debates
 

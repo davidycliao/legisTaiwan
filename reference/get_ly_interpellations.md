@@ -45,9 +45,9 @@ get_ly_interpellations(
 
 - session_times:
 
-  An integer specifying the session times (meeting number). The API has
-  no direct filter for this, so it requires `term` and `session_period`
-  and is converted to a plenary `meet_id`
+  An integer specifying the meeting number within the session. This is
+  sent directly to the API's meeting-number filter. Use `term` and
+  `session_period` to narrow its scope when needed.
 
 - meet_id:
 
@@ -58,12 +58,12 @@ get_ly_interpellations(
 - query:
 
   A string for full-text search. Wrap it in double quotes (e.g.
-  `'"keyword"'`) for an exact phrase match
+  `'"keyword"'`) for an exact phrase match.
 
 - show_progress:
 
-  A logical value indicating whether to show progress bar (default:
-  TRUE)
+  A logical value indicating whether to show progress information
+  (default: TRUE)
 
 ## Value
 
@@ -139,7 +139,7 @@ A list with two components:
 
 ## See also
 
-<https://v2.ly.govapi.tw/swagger> for API documentation
+<https://github.com/openfunltd/ly.govapi.tw-v2> for API documentation
 
 ## Examples
 

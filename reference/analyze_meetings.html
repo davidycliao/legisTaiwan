@@ -129,7 +129,7 @@ between total meetings and available meeting minutes.</p>
 <dd><p>Total meetings</p></dd>
 
 <dt>minutes_ratio</dt>
-<dd><p>Percentage of meetings with minutes</p></dd>
+<dd><p>Percentage of meetings with minutes; NA when the meeting count is zero or missing</p></dd>
 
 <dt>last_meeting_date</dt>
 <dd><p>Formatted date of last meeting</p></dd>
@@ -144,7 +144,7 @@ between total meetings and available meeting minutes.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co"># Get statistics and analyze meetings</span></span></span>
-<span class="r-in"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu">get_ly_stat</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_tly_stat.html">get_tly_stat</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">meeting_analysis</span> <span class="op">&lt;-</span> <span class="fu">analyze_meetings</span><span class="op">(</span><span class="va">stats</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># View the plot</span></span></span>

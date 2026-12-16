@@ -73,7 +73,8 @@ A list containing:
 
   minutes_ratio
 
-  :   Percentage of meetings with minutes
+  :   Percentage of meetings with minutes; NA when the meeting count is
+      zero or missing
 
   last_meeting_date
 
@@ -84,7 +85,7 @@ A list containing:
 ``` r
 if (FALSE) { # \dontrun{
 # Get statistics and analyze meetings
-stats <- get_ly_stat()
+stats <- get_tly_stat()
 meeting_analysis <- analyze_meetings(stats)
 
 # View the plot
