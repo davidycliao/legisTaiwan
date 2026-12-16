@@ -10,12 +10,15 @@
 #' @param legislator A string specifying the legislator's name
 #' @param term An integer specifying the legislative term number
 #' @param session_period An integer specifying the session period
-#' @param session_times An integer specifying the meeting number within the session
+#' @param session_times An integer specifying the session times (meeting number).
+#'   The API has no direct filter for this, so it requires \code{term} and
+#'   \code{session_period} and is converted to a plenary \code{meet_id}
 #' @param meet_id A string specifying the meeting ID, using the API's own
 #'   meeting-type label (in Chinese) combined with term-session-times numbers
 #'   (e.g., a plenary-session meeting in term 9, session 2, session-times 1)
-#' @param query A string to search in interpellation reasons or content
-#' @param show_progress A logical value indicating whether to show progress information (default: TRUE)
+#' @param query A string for full-text search. Wrap it in double quotes
+#'   (e.g. \code{'"keyword"'}) for an exact phrase match
+#' @param show_progress A logical value indicating whether to show progress bar (default: TRUE)
 #'
 #' @return A list with two components:
 #' \describe{
@@ -73,37 +76,99 @@
 #'
 #' @importFrom httr GET content status_code
 #' @importFrom jsonlite fromJSON
-#' @importFrom utils txtProgressBar setTxtProgressBar
 #'
 #' @seealso
-#' \url{https://github.com/openfunltd/ly.govapi.tw-v2} for API documentation
+#' \url{https://v2.ly.govapi.tw/swagger} for API documentation
 #'
 #' @encoding UTF-8
 #' @export
-get_ly_interpellations <- function(page = 1, limit = 20, legislator = NULL,
-                                   term = NULL, session_period = NULL,
-                                   session_times = NULL, meet_id = NULL,
-                                   query = NULL, show_progress = TRUE) {
-  .ly_api_number(page, "page")
-  .ly_api_number(limit, "limit")
-  .ly_api_number(term, "term", optional = TRUE)
-  .ly_api_number(session_period, "session_period", optional = TRUE)
-  .ly_api_number(session_times, "session_times", optional = TRUE)
-  .ly_api_string(legislator, "legislator", optional = TRUE)
-  .ly_api_string(meet_id, "meet_id", optional = TRUE)
-  .ly_api_string(query, "query", optional = TRUE)
-  query_params <- list(page = page, limit = limit, "\u5c46" = term,
-                       "\u6703\u671f" = session_period, "\u6703\u6b21" = session_times,
-                       "\u8cea\u8a62\u59d4\u54e1" = legislator, "\u6703\u8b70\u4ee3\u78bc" = meet_id, q = query)
-  if (show_progress) cat("Fetching interpellations...\n")
-  data <- .ly_api_get("interpellations", query_params)
-  records <- .ly_api_rows(.ly_api_records(data, "interpellations", list(c("\u8cea\u8a62\u7de8\u865f", "id"))), list(
-    id = c("\u8cea\u8a62\u7de8\u865f", "id"), printed_at = c("\u520a\u767b\u65e5\u671f", "printed_at"),
-    reason = c("\u4e8b\u7531", "reason"), description = c("\u8aaa\u660e", "description"),
-    meet_id = c("\u6703\u8b70\u4ee3\u78bc\u5217\u8868", "\u6703\u8b70\u4ee3\u78bc", "meet_id"), term = c("\u5c46", "term"),
-    sessionPeriod = c("\u6703\u671f", "sessionPeriod"), sessionTimes = c("\u6703\u6b21", "sessionTimes"),
-    ppg_url = c("\u4f86\u6e90\u9801\u9762", "ppg_url"), page_start = c("\u8cea\u8a62\u8d77\u59cb\u9801", "page_start"),
-    page_end = c("\u8cea\u8a62\u7d50\u675f\u9801", "page_end"), legislators = c("\u8cea\u8a62\u59d4\u54e1", "legislators")),
-    integers = c("term", "sessionPeriod", "sessionTimes", "page_start", "page_end"))
-  list(metadata = .ly_api_metadata(data, query_params), interpellations = records)
+get_ly_interpellations <- function(
+    page = 1,
+    limit = 20,
+    legislator = NULL,
+    term = NULL,
+    session_period = NULL,
+    session_times = NULL,
+    meet_id = NULL,
+    query = NULL,
+    show_progress = TRUE
+) {
+  base_url <- "https://v2.ly.govapi.tw/interpellations"
+
+  # API v2 has no session-times filter; interpellations are plenary-only,
+  # so term + period + times maps to a plenary meeting code.
+  if (!is.null(session_times) && is.null(meet_id)) {
+    if (is.null(term) || is.null(session_period)) {
+      stop("`session_times` requires both `term` and `session_period`.")
+    }
+    meet_id <- sprintf("\u9662\u6703-%d-%d-%d", as.integer(term),
+                       as.integer(session_period), as.integer(session_times))
+  }
+
+  query_params <- list(
+    page = page,
+    limit = limit,
+    "\u8cea\u8a62\u59d4\u54e1" = legislator,  # 質詢委員
+    "\u5c46" = term,  # 屆
+    "\u6703\u671f" = session_period,  # 會期
+    "\u6703\u8b70\u4ee3\u78bc" = meet_id,  # 會議代碼
+    q = query
+  )
+  query_params <- query_params[!vapply(query_params, is.null, logical(1))]
+
+  if (show_progress) {
+    cat("Fetching interpellation data...\n")
+  }
+
+  response <- httr::GET(base_url, query = query_params)
+  content <- httr::content(response, "text", encoding = "UTF-8")
+  data <- tryCatch(jsonlite::fromJSON(content, simplifyVector = FALSE),
+                   error = function(e) NULL)
+
+  if (httr::status_code(response) != 200 || is.null(data) || isTRUE(data$error)) {
+    stop("API request failed with status code: ", httr::status_code(response),
+         if (!is.null(data$message)) paste0(" (", data$message, ")"))
+  }
+
+  metadata <- list(
+    total = data$total,
+    total_page = data$total_page,
+    current_page = data$page,
+    per_page = data$limit,
+    filters_used = query_params
+  )
+
+  records <- data$interpellations
+  field <- function(name, cast = as.character) {
+    cast(vapply(records, function(r) {
+      v <- r[[name]]
+      if (is.null(v)) NA_character_ else as.character(v)
+    }, character(1)))
+  }
+
+  interpellations_df <- data.frame(
+    id = field("\u8cea\u8a62\u7de8\u865f"),
+    printed_at = field("\u520a\u767b\u65e5\u671f"),
+    reason = field("\u4e8b\u7531"),
+    description = field("\u8aaa\u660e"),
+    legislators = vapply(records, function(r)
+      paste(unlist(r[["\u8cea\u8a62\u59d4\u54e1"]]), collapse = ", "), character(1)),
+    meet_id = field("\u6703\u8b70\u4ee3\u78bc"),
+    term = field("\u5c46", as.integer),
+    sessionPeriod = field("\u6703\u671f", as.integer),
+    sessionTimes = field("\u6703\u6b21", as.integer),
+    ppg_url = field("source_page"),
+    page_start = field("\u8cea\u8a62\u8d77\u59cb\u9801", as.integer),
+    page_end = field("\u8cea\u8a62\u7d50\u675f\u9801", as.integer),
+    stringsAsFactors = FALSE
+  )
+
+  if (show_progress) {
+    cat("Retrieved", nrow(interpellations_df), "of", metadata$total, "records.\n")
+  }
+
+  list(
+    metadata = metadata,
+    interpellations = interpellations_df
+  )
 }
