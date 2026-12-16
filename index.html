@@ -98,7 +98,6 @@
   <main id="main" class="col-md-9"><div class="section level2">
 <h2 id="real-time-and-archives-of-taiwan-legislative-data-in-r-">Real-time and Archives of Taiwan Legislative Data in R <img src="reference/figures/logo.png" align="right" width="180" alt="legisTaiwan logo"><a class="anchor" aria-label="anchor" href="#real-time-and-archives-of-taiwan-legislative-data-in-r-"></a>
 </h2>
-<p>Development checks for <code>0.2.2</code>:</p>
 <p><a href="https://app.codecov.io/gh/davidycliao/legisTaiwan/tree/0.2.2" class="external-link"><img src="https://codecov.io/gh/davidycliao/legisTaiwan/branch/0.2.2/graph/badge.svg?token=HVVTCOE90D" alt="codecov"></a> <a href="https://github.com/davidycliao/legisTaiwan/actions/workflows/R-CMD-check.yaml?query=branch%3A0.2.2" class="external-link"><img src="https://github.com/davidycliao/legisTaiwan/actions/workflows/R-CMD-check.yaml/badge.svg?branch=0.2.2" alt="R-CMD-check"></a> <a href="https://github.com/davidycliao/legisTaiwan/actions/workflows/testthat.yaml?query=branch%3A0.2.2" class="external-link"><img src="https://github.com/davidycliao/legisTaiwan/actions/workflows/testthat.yaml/badge.svg?branch=0.2.2" alt="testthat"></a> <a href="https://github.com/davidycliao/legisTaiwan/actions/workflows/test-coverage.yaml?query=branch%3A0.2.2" class="external-link"><img src="https://github.com/davidycliao/legisTaiwan/actions/workflows/test-coverage.yaml/badge.svg?branch=0.2.2" alt="Test coverage"></a></p>
 <p>Website (<code>master</code>): <a href="https://github.com/davidycliao/legisTaiwan/actions/workflows/pkgdown.yaml?query=branch%3Amaster" class="external-link"><img src="https://github.com/davidycliao/legisTaiwan/actions/workflows/pkgdown.yaml/badge.svg?branch=master" alt="pkgdown"></a></p>
 <p><a href="https://www.codefactor.io/repository/github/davidycliao/legistaiwan" class="external-link"><img src="https://www.codefactor.io/repository/github/davidycliao/legistaiwan/badge" alt="CodeFactor"></a> <a href="https://doi.org/10.5281/zenodo.14788364" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.14788364.svg" alt="DOI"></a></p>
@@ -137,19 +136,6 @@
 <li>The <code>get_ly_*()</code> functions use the Legislative Yuan API v2 at <code>https://ly.govapi.tw/v2</code>, including the legislator, bill, interpellation, and IVOD functions. Functions accessing the Legislative Yuan’s own open data service at <code>data.ly.gov.tw</code> remain available separately. See the <a href="https://davidycliao.github.io/legisTaiwan/reference/index.html">API function reference</a>.</li>
 </ul>
 </div>
-</div>
-<div class="section level3">
-<h3 id="development-checks">Development checks:<a class="anchor" aria-label="anchor" href="#development-checks"></a>
-</h3>
-<p>Run the strict <code>testthat</code> suite from the repository root with:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">Rscript</span> tools/test.R test-results 20261214</span></code></pre></div>
-<p>This saves JUnit XML and per-test results, fails on unexpected warnings or uncollected test scripts, and checks that HTTP bindings and process settings are restored. Supported <code>testthat</code> versions with built-in shuffling also run the tests in a seeded random order. CI checks both testthat 3.2.0 and the latest release.</p>
-<p>The default tests use fixed API responses and run without network access. Live integration tests are optional and require both <code>LEGISTAIWAN_LIVE_TESTS=true</code> and <code>NOT_CRAN=true</code> in the R process environment. The upstream service may rate-limit requests or be unavailable. When enabled, integration test errors and warnings fail instead of being silently skipped. Offline tests reject API requests that have not been mocked.</p>
-<p>Measure line coverage locally with:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'install.packages(c("covr", "DT"))'</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">Rscript</span> tools/coverage.R coverage 90</span></code></pre></div>
-<p>This runs the offline test suite and requires at least 90% line coverage across all package R code. It writes an HTML report with uncovered source lines, per-file CSV summaries, and a Cobertura XML report to <code>coverage/</code>. No runtime functions or lines are excluded from the coverage calculation. Line coverage does not guarantee that every combination of branches has been tested.</p>
-<p>GitHub Actions saves these reports as the <code>coverage-reports</code> artifact and uploads the XML report to Codecov using GitHub OIDC authentication.</p>
 </div>
 <div class="section level3">
 <h3 id="support">Support:<a class="anchor" aria-label="anchor" href="#support"></a>
