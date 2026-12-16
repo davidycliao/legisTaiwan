@@ -51,16 +51,46 @@ test_that("interpellations reject invalid arguments before HTTP", {
   expect_error(get_ly_interpellations(query = NA_character_), "non-empty string")
 })
 
-# Test term/session filters (session_times maps to a plenary meet_id)
-test_that("get_ly_interpellations filters by term and session", {
+test_that("interpellations keep the requested term session and meeting number", {
+  calls <- local_ly_api_fixture("interpellations")
   results <- get_ly_interpellations(
-    term = 9, session_period = 2, session_times = 1, limit = 5,
+    term = 9, session_period = 2, session_times = 1, limit = 1,
     show_progress = FALSE
   )
   expect_gt(nrow(results$interpellations), 0)
   expect_true(all(results$interpellations$term == 9))
   expect_true(all(results$interpellations$sessionPeriod == 2))
   expect_true(all(results$interpellations$sessionTimes == 1))
+  expect_equal(calls$requests[[1]]$query,
+               list(page = 1, limit = 1, "\u5c46" = 9, "\u6703\u671f" = 2,
+                    "\u6703\u6b21" = 1))
+  expect_false("\u6703\u8b70\u4ee3\u78bc" %in% names(calls$requests[[1]]$query))
+})
 
-  expect_error(get_ly_interpellations(session_times = 1))
+test_that("meeting numbers can be filtered without inventing a term or meeting code", {
+  calls <- local_ly_api_fixture("interpellations")
+  result <- get_ly_interpellations(session_times = 1, limit = 1, show_progress = FALSE)
+  expect_equal(calls$requests[[1]]$query,
+               list(page = 1, limit = 1, "\u6703\u6b21" = 1))
+  expect_identical(result$interpellations$sessionTimes, 1L)
+  expect_equal(result$metadata$filters_used, calls$requests[[1]]$query)
+})
+
+test_that("interpellations retain source_page compatibility and prefer the current field", {
+  for (source_field in c("source_page", "ppg_url")) {
+    local_ly_api_fixture("interpellations", transform = function(data, query) {
+      data$interpellations[[1]][["\u4f86\u6e90\u9801\u9762"]] <- NULL
+      data$interpellations[[1]][[source_field]] <- "https://example.invalid/legacy-record"
+      data
+    })
+    result <- get_ly_interpellations(show_progress = FALSE)
+    expect_equal(result$interpellations$ppg_url, "https://example.invalid/legacy-record")
+  }
+  local_ly_api_fixture("interpellations", transform = function(data, query) {
+    data$interpellations[[1]][["\u4f86\u6e90\u9801\u9762"]] <- "https://example.invalid/current-record"
+    data$interpellations[[1]]$source_page <- "https://example.invalid/legacy-record"
+    data
+  })
+  result <- get_ly_interpellations(show_progress = FALSE)
+  expect_equal(result$interpellations$ppg_url, "https://example.invalid/current-record")
 })

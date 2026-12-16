@@ -100,12 +100,13 @@ local({
   test_that("live v2 interpellations honor the requested legislator term and session", {
     skip_ly_live()
     result <- live_request("interpellations",
-      get_ly_interpellations(term = 9, session_period = 2,
+      get_ly_interpellations(term = 9, session_period = 2, session_times = 1,
         legislator = "\u8d99\u5929\u9e9f", limit = 1, show_progress = FALSE))
     expect_page(result, "interpellations", 1L, 1L, 1L)
     row <- result$interpellations
     expect_identical(row$term, 9L)
     expect_identical(row$sessionPeriod, 2L)
+    expect_identical(row$sessionTimes, 1L)
     expect_false(anyNA(row$id))
     expect_true(all(nzchar(row$id)))
     expect_match(row$legislators, "\u8d99\u5929\u9e9f", fixed = TRUE)

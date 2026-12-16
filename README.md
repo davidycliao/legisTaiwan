@@ -6,9 +6,9 @@
 Development checks for `0.2.2`:
 
 [![codecov](https://codecov.io/gh/davidycliao/legisTaiwan/branch/0.2.2/graph/badge.svg?token=HVVTCOE90D)](https://app.codecov.io/gh/davidycliao/legisTaiwan/tree/0.2.2)
-[![R-CMD-check](https://github.com/davidycliao/legisTaiwan/actions/workflows/R-CMD-check.yaml/badge.svg?branch=0.2.2&event=push)](https://github.com/davidycliao/legisTaiwan/actions/workflows/R-CMD-check.yaml?query=branch%3A0.2.2+event%3Apush)
-[![testthat](https://github.com/davidycliao/legisTaiwan/actions/workflows/testthat.yaml/badge.svg?branch=0.2.2&event=push)](https://github.com/davidycliao/legisTaiwan/actions/workflows/testthat.yaml?query=branch%3A0.2.2+event%3Apush)
-[![Test coverage](https://github.com/davidycliao/legisTaiwan/actions/workflows/test-coverage.yaml/badge.svg?branch=0.2.2&event=push)](https://github.com/davidycliao/legisTaiwan/actions/workflows/test-coverage.yaml?query=branch%3A0.2.2+event%3Apush)
+[![R-CMD-check](https://github.com/davidycliao/legisTaiwan/actions/workflows/R-CMD-check.yaml/badge.svg?branch=0.2.2)](https://github.com/davidycliao/legisTaiwan/actions/workflows/R-CMD-check.yaml?query=branch%3A0.2.2)
+[![testthat](https://github.com/davidycliao/legisTaiwan/actions/workflows/testthat.yaml/badge.svg?branch=0.2.2)](https://github.com/davidycliao/legisTaiwan/actions/workflows/testthat.yaml?query=branch%3A0.2.2)
+[![Test coverage](https://github.com/davidycliao/legisTaiwan/actions/workflows/test-coverage.yaml/badge.svg?branch=0.2.2)](https://github.com/davidycliao/legisTaiwan/actions/workflows/test-coverage.yaml?query=branch%3A0.2.2)
 
 Website (`master`): [![pkgdown](https://github.com/davidycliao/legisTaiwan/actions/workflows/pkgdown.yaml/badge.svg?branch=master)](https://github.com/davidycliao/legisTaiwan/actions/workflows/pkgdown.yaml?query=branch%3Amaster)
 
