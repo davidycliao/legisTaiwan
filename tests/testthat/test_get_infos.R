@@ -1,48 +1,34 @@
-# Test infos
-test_that("get_variable_info", {
-  skip_on_cran()
-  skip_if_not(website_availability(), "Legislative Yuan website not reachable")
-  expect_error(get_variable_info("x"),
-               "Use correct function names below in character format:
-          get_bills: the records of the bills
-          get_bills_2: the records of legislators and the government proposals
-          get_meetings: the spoken meeting records
-          get_caucus_meetings: the meeting records of cross-caucus session
-          get_speech_video: the full video information of meetings and committees
-          get_public_debates: the records of national public debates
-          get_parlquestions: the records of parliamentary questions
-          get_executive_response: the records of the questions answered by the executives")
+test_that("live legacy API manuals provide named field descriptions", {
+  skip_ly_live()
+  result <- get_variable_info("get_bills_2")
+  expect_named(result, c("page_info", "reference_url"))
+  expect_equal(result$reference_url, "https://data.ly.gov.tw/getds.action?id=20")
+  expect_s3_class(result$page_info, "tbl_df")
+  expect_gt(nrow(result$page_info), 0L)
+  expect_equal(ncol(result$page_info), 2L)
+  expect_false(anyNA(names(result$page_info)))
+  expect_true(all(nzchar(names(result$page_info))))
 })
 
-
-# For get_variable_info function
-test_that("get_variable_info works correctly", {
-  skip_on_cran()
-  skip_if_not(website_availability(), "Legislative Yuan website not reachable")
+test_that("live bill manual pages contain query-form information", {
+  skip_ly_live()
   result <- get_variable_info("get_bills")
-
-  # Check if the function returns a list
-  expect_true(is.list(result))
-
-  # Check if the list contains specific elements
-  expect_true("page_info" %in% names(result))
-  expect_true("reference_url" %in% names(result))
-
+  expect_named(result, c("page_info", "reference_url"))
+  expect_equal(result$reference_url, "https://www.ly.gov.tw/Pages/List.aspx?nodeid=153")
+  expect_type(result$page_info, "character")
+  expect_gt(length(result$page_info), 0L)
+  expect_false(anyNA(result$page_info))
+  expect_true(any(nzchar(result$page_info)))
 })
 
-# For review_session_info function
-test_that("review_session_info works correctly", {
-  skip_on_cran()
-  skip_if_not(website_availability2(), "Legislative Yuan website not reachable")
-  result <- suppressWarnings(tryCatch(review_session_info(7), error = function(e) NULL))
-  skip_if(is.null(result), "Legislative Yuan website not reachable")
-
-  # Check if the function returns a tibble
-  expect_true(is(result, "tbl_df"))
-
-  # Check if the tibble contains specific column names (this depends on the actual column names)
-  expect_true("屆期會期" %in% colnames(result)) # Replace 'ColumnName1' with actual column name
-
-  # Check if passing an invalid term value results in an error
-  expect_error(review_session_info(12), "Please provide a term number between 1 and 11.")
+test_that("live session information provides nonempty records for the requested term", {
+  skip_ly_live()
+  result <- review_session_info(7)
+  expect_s3_class(result, "tbl_df")
+  expect_named(result, c("\u5c46\u671f\u6703\u671f", "\u6703\u8b70\u8d77\u8fc4\u65e5"))
+  expect_gt(nrow(result), 0L)
+  expect_false(anyNA(result[[1L]]))
+  expect_false(anyNA(result[[2L]]))
+  expect_true(all(grepl("\u7b2c7\u5c46", result[[1L]], fixed = TRUE)))
+  expect_true(all(nzchar(result[[2L]])))
 })

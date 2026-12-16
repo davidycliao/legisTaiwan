@@ -56,6 +56,10 @@ V1 API.
 \code{get_caucus_meetings} produces a list, which contains \code{title}, \code{query_time},
 \code{retrieved_number}, \code{meeting_unit}, \code{start_date_ad}, \code{end_date_ad}, \code{start_date},
 \code{end_date}, \code{url}, \code{variable_names}, \code{manual_info} and \code{data.}
+Records are filtered locally because the upstream date filter may include
+unrelated records. A record containing several meeting dates is included when
+at least one date is within the requested inclusive range. The original
+\code{meetingDate} values are preserved; records without a date are excluded.
 }
 \note{
 To retrieve the user manual and more information about variable of the data
@@ -65,9 +69,11 @@ Category: Provides cross-caucus negotiation records from the gazette
 (available from the 8th term, 1st session, onwards)
 }
 \examples{
+\dontrun{
 ## query the meeting records of cross-caucus session using a period of
 ## the dates in Taiwan ROC calender format with forward slash (/).
 get_caucus_meetings(start_date = "106/10/20", end_date = "107/03/10")
+}
 
 }
 \seealso{

@@ -41,11 +41,13 @@
 #'
 #' @param page integer. Page number for pagination (default: 1)
 #' @param per_page integer. Number of items per page (default: 20)
-#' @param type string. Committee type. The API expects the Chinese-language
-#'   category name, e.g.:
-#'   - Standing Committee
-#'   - Special Committee
-#'   - Former Committee Names before Reform
+#' @param type NULL, a numeric category code, or a character category label.
+#'   Codes are 1 (Standing Committee), 2 (Special Committee), and
+#'   3 (Former Committee Names before Reform). The corresponding Chinese labels
+#'   returned in the committee category column are also accepted. English labels
+#'   are matched without regard to case; surrounding spaces are ignored.
+#'   NULL retrieves all categories. Labels are converted to numeric API filters;
+#'   returned committee category labels are unchanged.
 #' @param code integer. Committee code number
 #' @param show_progress logical. Whether to display progress bar (default: TRUE)
 #'
@@ -72,13 +74,13 @@
 #' @examples
 #' \dontrun{
 #' # Fetch all standing committees
-#' committees <- fetch_ly_committees(type = "Standing Committee")  # in Chinese
+#' committees <- get_ly_committees_type(type = "Standing Committee")
 #'
 #' # Get details for a specific committee by code
-#' interior_committee <- fetch_ly_committees(code = 15)
+#' interior_committee <- get_ly_committees_type(code = 15)
 #'
 #' # Fetch multiple pages of committee data
-#' all_committees <- fetch_ly_committees(page = 1, per_page = 50)
+#' all_committees <- get_ly_committees_type(page = 1, per_page = 50)
 #' }
 #'
 #' @importFrom httr GET content status_code
@@ -94,6 +96,32 @@ get_ly_committees_type <- function(
     show_progress = TRUE  # Show progress bar
 ) {
 
+  if (!is.null(type)) {
+    valid_type <- FALSE
+    if (is.numeric(type) && !is.complex(type) && length(type) == 1L &&
+        !is.na(type) && is.finite(type) && type %in% 1:3) {
+      type <- as.integer(type)
+      valid_type <- TRUE
+    } else if (is.character(type) && length(type) == 1L && !is.na(type)) {
+      labels <- c("\u5e38\u8a2d\u59d4\u54e1\u6703",
+                  "\u7279\u7a2e\u59d4\u54e1\u6703",
+                  "\u570b\u6703\u6539\u9769\u524d\u820a\u59d4\u54e1\u6703\u540d\u7a31",
+                  "Standing Committee", "Standing Committees",
+                  "Special Committee", "Special Committees",
+                  "Former Committee Names", "Former Committee Names before Reform")
+      codes <- c(1L, 2L, 3L, 1L, 1L, 2L, 2L, 3L, 3L)
+      index <- match(tolower(trimws(type)), tolower(labels))
+      if (!is.na(index)) {
+        type <- codes[[index]]
+        valid_type <- TRUE
+      }
+    }
+    if (!valid_type) {
+      stop("type must be NULL, a committee category label, or a numeric code 1, 2 or 3",
+           call. = FALSE)
+    }
+  }
+
   # Initialize progress
   if(show_progress) {
     cat(sprintf("\nFetching committee data...\n"))
@@ -107,7 +135,7 @@ get_ly_committees_type <- function(
   # Construct query parameters
   query_params <- list(
     page = page,
-    per_page = per_page,
+    limit = per_page,
     "\u59d4\u54e1\u6703\u985e\u5225" = type,
     "\u59d4\u54e1\u6703\u4ee3\u865f" = code
   )
@@ -139,7 +167,13 @@ get_ly_committees_type <- function(
 
   # Parse response
   content <- httr::content(response, "text", encoding = "UTF-8")
-  data <- jsonlite::fromJSON(content, simplifyVector = FALSE)
+  data <- tryCatch(
+    .ly_api_check_data(jsonlite::fromJSON(content, simplifyVector = FALSE)),
+    error = function(e) {
+      if (show_progress) close(pb)
+      stop(e)
+    }
+  )
 
   # Process metadata
   metadata <- list(

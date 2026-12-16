@@ -35,6 +35,10 @@ then calculates the co-participation relationships between them.
 The importance of each legislator is calculated based on degree centrality, betweenness centrality,
 and eigenvector centrality. The function can optionally return a network graph of all legislators
 or only those with high importance rankings.
+Edge weights retain the number of jointly sponsored bills. Betweenness uses
+the reciprocal of these weights as distance, so frequent collaboration makes
+legislators closer. Centrality is zero for networks without edges, and
+betweenness is zero when there are fewer than three legislators.
 
 If verbose=TRUE is specified, the function will output network statistics and community detection results.
 }

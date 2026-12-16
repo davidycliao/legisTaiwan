@@ -40,8 +40,8 @@ A list containing:
 \item{count}{Video count}
 \item{start_date_fmt}{Formatted start date}
 \item{end_date_fmt}{Formatted end date}
-\item{period_days}{Duration in days}
-\item{avg_daily_videos}{Average videos per day}
+\item{period_days}{Inclusive duration in days; NA for missing or reversed dates}
+\item{avg_daily_videos}{Average videos per day; NA when the observation period is unavailable}
 }
 }
 }
@@ -54,7 +54,7 @@ and time period coverage.
 \examples{
 \dontrun{
 # Get statistics and analyze videos
-stats <- get_ly_stat()
+stats <- get_tly_stat()
 video_analysis <- analyze_ivod(stats)
 
 # View the plot

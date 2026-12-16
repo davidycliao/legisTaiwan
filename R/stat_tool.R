@@ -40,7 +40,7 @@
 #'
 #' @examples
 #' \dontrun{
-#' stats <- get_ly_stat()
+#' stats <- get_tly_stat()
 #' bill_analysis <- analyze_bills(stats)
 #'
 #' # View the plot
@@ -115,7 +115,7 @@ analyze_bills <- function(stats) {
 #'     \describe{
 #'       \item{term}{Term number}
 #'       \item{count}{Total meetings}
-#'       \item{minutes_ratio}{Percentage of meetings with minutes}
+#'       \item{minutes_ratio}{Percentage of meetings with minutes; NA when the meeting count is zero or missing}
 #'       \item{last_meeting_date}{Formatted date of last meeting}
 #'     }
 #'   }
@@ -128,7 +128,7 @@ analyze_bills <- function(stats) {
 #' @examples
 #' \dontrun{
 #' # Get statistics and analyze meetings
-#' stats <- get_ly_stat()
+#' stats <- get_tly_stat()
 #' meeting_analysis <- analyze_meetings(stats)
 #'
 #' # View the plot
@@ -143,7 +143,9 @@ analyze_meetings <- function(stats) {
   # Process meeting data
   meeting_stats <- stats$meet$terms %>%
     dplyr::mutate(
-      minutes_ratio = round(.data[["\u8b70\u4e8b\u9304_count"]] / .data$count * 100, 2),
+      minutes_ratio = round(ifelse(.data$count > 0,
+                                  .data[["\u8b70\u4e8b\u9304_count"]] / .data$count * 100,
+                                  NA_real_), 2),
       last_meeting_date = format(.data$max_meeting_date, "%Y-%m-%d")
     )
 
@@ -221,8 +223,8 @@ analyze_meetings <- function(stats) {
 #'       \item{count}{Video count}
 #'       \item{start_date_fmt}{Formatted start date}
 #'       \item{end_date_fmt}{Formatted end date}
-#'       \item{period_days}{Duration in days}
-#'       \item{avg_daily_videos}{Average videos per day}
+#'       \item{period_days}{Inclusive duration in days; NA for missing or reversed dates}
+#'       \item{avg_daily_videos}{Average videos per day; NA when the observation period is unavailable}
 #'     }
 #'   }
 #' }
@@ -234,7 +236,7 @@ analyze_meetings <- function(stats) {
 #' @examples
 #' \dontrun{
 #' # Get statistics and analyze videos
-#' stats <- get_ly_stat()
+#' stats <- get_tly_stat()
 #' video_analysis <- analyze_ivod(stats)
 #'
 #' # View the plot
@@ -247,11 +249,14 @@ analyze_meetings <- function(stats) {
 #' @export
 analyze_ivod <- function(stats) {
   # Process video data
-  ivod_stats <- stats$ivod$terms %>%
+  ivod_stats <- stats$ivod$terms
+  ivod_stats$period_days <- as.numeric(difftime(ivod_stats$end_date,
+                                               ivod_stats$start_date, units = "days")) + 1
+  ivod_stats$period_days[!is.finite(ivod_stats$period_days) | ivod_stats$period_days < 1] <- NA_real_
+  ivod_stats <- ivod_stats %>%
     dplyr::mutate(
       start_date_fmt = format(.data$start_date, "%Y-%m-%d"),
       end_date_fmt = format(.data$end_date, "%Y-%m-%d"),
-      period_days = as.numeric(difftime(.data$end_date, .data$start_date, units = "days")),
       avg_daily_videos = round(.data$count / .data$period_days, 2)
     )
 
@@ -341,11 +346,11 @@ analyze_ivod <- function(stats) {
 #' @examples
 #' \dontrun{
 #' # Generate full statistics report
-#' stats <- get_ly_stat()
+#' stats <- get_tly_stat()
 #' generate_report(stats)
 #'
 #' # View specific sections
-#' stats <- get_ly_stat()
+#' stats <- get_tly_stat()
 #' cat("\nBill Statistics:\n")
 #' cat(sprintf("Total Bills: %d\n", stats$bill$total))
 #'
@@ -410,6 +415,8 @@ generate_report <- function(stats) {
 #'     \describe{
 #'       \item{term}{Legislative term number}
 #'       \item{count}{Number of bills in that term}
+#'       \item{start_date, end_date}{Optional observation-period dates, as Date,
+#'       POSIXct, or ISO date strings. Both are needed to calculate bills per day.}
 #'     }
 #'   }
 #'   \item{meet$terms}{Data frame containing meeting information:
@@ -430,13 +437,22 @@ generate_report <- function(stats) {
 #'   \item{bills_per_day}{Average number of bills per day}
 #' }
 #'
-#' @importFrom dplyr left_join mutate select rename lag %>%
+#' @details
+#' Daily rates use the inclusive observation period supplied in
+#' \code{stats$bill$terms$start_date} and \code{stats$bill$terms$end_date}.
+#' They are \code{NA} when these dates are unavailable, missing, or reversed.
+#' \code{get_tly_stat()} does not currently supply a bill observation period,
+#' so its daily rates are \code{NA}. The last meeting dates of adjacent terms
+#' are not used to infer bill observation periods.
+#' Bills per meeting is \code{NA} when the meeting count is zero or unavailable.
+#'
+#' @importFrom dplyr left_join mutate select rename %>%
 #' @importFrom rlang .data
 #'
 #' @examples
 #' \dontrun{
 #' # Get statistics and calculate trends
-#' stats <- get_ly_stat()
+#' stats <- get_tly_stat()
 #' trends <- calculate_bill_trends(stats)
 #'
 #' # View trend analysis
@@ -450,26 +466,28 @@ generate_report <- function(stats) {
 #'
 #' @export
 calculate_bill_trends <- function(stats) {
-  bill_trends <- stats$bill$terms %>%
-    dplyr::left_join(stats$meet$terms, by = "term") %>%
-    dplyr::arrange(.data$term) %>%  # ensure sorted by term
+  bill_terms <- stats$bill$terms
+  period_days <- rep(NA_real_, nrow(bill_terms))
+  if (all(c("start_date", "end_date") %in% names(bill_terms))) {
+    period_days <- as.numeric(as.Date(bill_terms$end_date) -
+                                as.Date(bill_terms$start_date)) + 1
+    period_days[!is.finite(period_days) | period_days <= 0] <- NA_real_
+  }
+
+  bill_terms <- data.frame(term = bill_terms$term, bills = bill_terms$count,
+                          period_days = period_days)
+  meeting_terms <- data.frame(term = stats$meet$terms$term,
+                             meetings = stats$meet$terms$count)
+  bill_trends <- bill_terms %>%
+    dplyr::left_join(meeting_terms, by = "term") %>%
+    dplyr::arrange(.data$term) %>%
     dplyr::mutate(
-      bills_per_meeting = round(.data$count.x / .data$count.y, 2),
-      bills_per_day = round(.data$count.x / as.numeric(
-        difftime(.data$max_meeting_date,
-                 dplyr::lag(.data$max_meeting_date, default = .data$max_meeting_date[1]),
-                 units = "days")), 2)
+      bills_per_meeting = round(ifelse(.data$meetings > 0,
+                                      .data$bills / .data$meetings, NA_real_), 2),
+      bills_per_day = round(.data$bills / .data$period_days, 2)
     ) %>%
     dplyr::select(
-      .data$term,
-      .data$count.x,
-      .data$count.y,
-      .data$bills_per_meeting,
-      .data$bills_per_day
-    ) %>%
-    dplyr::rename(
-      bills = .data$count.x,
-      meetings = .data$count.y
+      "term", "bills", "meetings", "bills_per_meeting", "bills_per_day"
     )
 
   # Print results for immediate feedback

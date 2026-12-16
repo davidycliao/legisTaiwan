@@ -40,7 +40,7 @@ get_tly_stat <- function() {
 
   # Parse JSON response
   content <- httr::content(response, "text", encoding = "UTF-8")
-  data <- jsonlite::fromJSON(content)
+  data <- .ly_api_check_data(jsonlite::fromJSON(content))
 
   # Initialize result list
   result <- list()
@@ -50,7 +50,7 @@ get_tly_stat <- function() {
     total = data$bill$total,
     max_update_time = as.POSIXct(data$bill$max_mtime/1000, origin="1970-01-01"),
     terms = data$bill$terms %>%
-      dplyr::select(.data$term, .data$count) %>%
+      dplyr::select("term", "count") %>%
       dplyr::arrange(dplyr::desc(.data$term))
   )
 
@@ -70,7 +70,7 @@ get_tly_stat <- function() {
       dplyr::mutate(
         meeting_date = as.POSIXct(.data$max_meeting_date/1000, origin="1970-01-01")
       ) %>%
-      dplyr::select(.data$year, .data$count, .data$agenda_count, .data$meeting_date)
+      dplyr::select("year", "count", "agenda_count", "meeting_date")
   )
 
   # 4. Meeting statistics
@@ -81,11 +81,11 @@ get_tly_stat <- function() {
         max_meeting_date = as.POSIXct(.data$max_meeting_date/1000, origin="1970-01-01")
       ) %>%
       dplyr::select(
-        .data$term,
-        .data$count,
-        .data$max_meeting_date,
-        .data$meetdata_count,
-        .data[["\u8b70\u4e8b\u9304_count"]]
+        "term",
+        "count",
+        "max_meeting_date",
+        "meetdata_count",
+        "\u8b70\u4e8b\u9304_count"
       ) %>%
       dplyr::arrange(dplyr::desc(.data$term))
   )
@@ -103,10 +103,10 @@ get_tly_stat <- function() {
         end_date = as.POSIXct(.data$max_meeting_date/1000, origin="1970-01-01")
       ) %>%
       dplyr::select(
-        .data$term,
-        .data$count,
-        .data$start_date,
-        .data$end_date
+        "term",
+        "count",
+        "start_date",
+        "end_date"
       ) %>%
       dplyr::arrange(dplyr::desc(.data$term))
   )

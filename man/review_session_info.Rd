@@ -19,8 +19,8 @@ Examines session periods in the Taiwan Minguo calendar
 Check Session Periods in Each Year (Minguo Calendar)
 
 The review_session_info function produces a dataframe, displaying each session
-period in year formatted in Minguo calendar. This implementation uses
-system curl command with --insecure option to bypass SSL/TLS issues.
+period in year formatted in Minguo calendar. Downloads use the curl package
+with TLS certificate verification, and sessions are returned in chronological order.
 }
 \examples{
 \dontrun{

@@ -114,20 +114,25 @@ check_internet <- function(x = curl::has_internet()) {
 #                                    end_date, ".", sep = ""))
 # }
 api_check <- function(start_date = start_date, end_date = end_date) {
-
+  if (missing(start_date) || is.null(start_date)) {
+    stop("The parameter 'start_date' is missing.")
+  }
+  if (missing(end_date) || is.null(end_date)) {
+    stop("The parameter 'end_date' is missing.")
+  }
+  if (is.character(start_date)) stop("Use numeric format for start_date.")
+  if (is.character(end_date)) stop("Use numeric format for end_date.")
+  valid_date <- function(date) {
+    inherits(date, "Date") && length(date) == 1L && !is.na(date) &&
+      is.finite(as.numeric(date))
+  }
+  if (!valid_date(start_date)) stop("start_date must be a single non-missing Date.")
+  if (!valid_date(end_date)) stop("end_date must be a single non-missing Date.")
   attempt::stop_if_all(start_date > as.Date(Sys.time()),
                        isTRUE, msg = "The start date should not be after the current system time.")
   attempt::stop_if_all(end_date > as.Date(Sys.time()),
                        isTRUE, msg = "The end date should not be after the current system time.")
-  attempt::stop_if_all(start_date, is.character,
-                       msg = "Use numeric format for start_date.")
-  attempt::stop_if_all(end_date, is.character,
-                       msg = "Use numeric format for end_date.")
-  attempt::stop_if_all(start_date, is.null,
-                       msg = "The parameter 'start_date' is missing.")
-  attempt::stop_if_all(end_date, is.null,
-                       msg = "The parameter 'end_date' is missing.")
-  attempt::stop_if_all(end_date > start_date, isFALSE,
+  attempt::stop_if_all(start_date > end_date, isTRUE,
                        msg = paste("The start date, ", start_date, ",", " should not be later than the end date, ",
                                    end_date, ".", sep = ""))
 }

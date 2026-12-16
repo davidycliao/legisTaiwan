@@ -24,6 +24,10 @@
 #' The importance of each legislator is calculated based on degree centrality, betweenness centrality,
 #' and eigenvector centrality. The function can optionally return a network graph of all legislators
 #' or only those with high importance rankings.
+#' Edge weights retain the number of jointly sponsored bills. Betweenness uses
+#' the reciprocal of these weights as distance, so frequent collaboration makes
+#' legislators closer. Centrality is zero for networks without edges, and
+#' betweenness is zero when there are fewer than three legislators.
 #'
 #' If verbose=TRUE is specified, the function will output network statistics and community detection results.
 #'
@@ -48,6 +52,13 @@
 
 bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
   # check the data frame
+  if (!is.data.frame(df)) {
+    stop("df must be a data frame")
+  }
+  if (!is.numeric(top_n) || length(top_n) != 1L || is.na(top_n) ||
+      !is.finite(top_n) || top_n < 1 || top_n != floor(top_n)) {
+    stop("top_n must be a positive integer")
+  }
   has_proposer <- "billProposer" %in% colnames(df)
   has_cosignatory <- "billCosignatory" %in% colnames(df)
 
@@ -63,11 +74,11 @@ bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
   }
 
   # extract all legislator names
-  all_legislators <- c()
+  all_legislators <- character(0)
 
   # extract from the proposer column
   if (has_proposer) {
-    for (i in 1:nrow(df)) {
+    for (i in seq_len(nrow(df))) {
       if (!is.na(df$billProposer[i]) && df$billProposer[i] != "") {
         proposers <- unlist(strsplit(as.character(df$billProposer[i]), ";|\uff1b|,|\uff0c| ; | \uff0c "))
         proposers <- trimws(proposers)
@@ -78,7 +89,7 @@ bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
 
   # extract from the cosignatory column
   if (has_cosignatory) {
-    for (i in 1:nrow(df)) {
+    for (i in seq_len(nrow(df))) {
       if (!is.na(df$billCosignatory[i]) && df$billCosignatory[i] != "") {
         cosigners <- unlist(strsplit(as.character(df$billCosignatory[i]), ";|\uff1b|,|\uff0c| ; | \uff0c "))
         cosigners <- trimws(cosigners)
@@ -94,7 +105,7 @@ bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
 
   # create the node data frame
   nodes_df <- data.frame(
-    id = 0:(n_legislators - 1),
+    id = seq_len(n_legislators) - 1L,
     name = unique_legislators,
     stringsAsFactors = FALSE
   )
@@ -104,7 +115,7 @@ bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
   colnames(bill_matrix) <- unique_legislators
 
   # fill the bill-legislator matrix
-  for (i in 1:nrow(df)) {
+  for (i in seq_len(nrow(df))) {
     all_participants <- c()
 
     # add proposers
@@ -139,10 +150,10 @@ bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
 
   # iterate over every pair of legislators, counting co-participation
   show_msg("Computing co-participation relationships among legislators...\n")
-  for (i in 1:(n_legislators-1)) {
+  for (i in seq_len(max(0L, n_legislators - 1L))) {
     leg_i <- unique_legislators[i]
 
-    for (j in (i+1):n_legislators) {
+    for (j in seq.int(i + 1L, n_legislators)) {
       leg_j <- unique_legislators[j]
 
       # count the number of bills co-participated in
@@ -168,9 +179,17 @@ bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
 
   # compute centrality measures
   show_msg("Computing centrality measures...\n")
-  degree_cent <- degree(full_graph, normalized = TRUE)
-  betweenness_cent <- betweenness(full_graph, normalized = TRUE)
-  eigenvector_cent <- eigen_centrality(full_graph)$vector
+  zero_centrality <- rep(0, n_legislators)
+  names(zero_centrality) <- unique_legislators
+  degree_cent <- betweenness_cent <- eigenvector_cent <- zero_centrality
+  if (ecount(full_graph) > 0) {
+    degree_cent <- degree(full_graph, normalized = TRUE)
+    eigenvector_cent <- eigen_centrality(full_graph)$vector
+    if (n_legislators > 2L) {
+      betweenness_cent <- betweenness(full_graph, normalized = TRUE,
+                                     weights = 1 / E(full_graph)$weight)
+    }
+  }
 
   # add centrality measures to the node data frame
   nodes_df$degree_cent <- degree_cent[match(nodes_df$name, names(degree_cent))]
@@ -191,7 +210,8 @@ bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
   } else {
     # select the top N legislators
     show_msg(sprintf("Selecting the top %d most important legislators...\n", top_n))
-    top_legislators <- nodes_df[order(nodes_df$importance, decreasing = TRUE), ][1:min(top_n, nrow(nodes_df)), ]
+    ranked_nodes <- nodes_df[order(nodes_df$importance, decreasing = TRUE), , drop = FALSE]
+    top_legislators <- ranked_nodes[seq_len(min(top_n, nrow(ranked_nodes))), , drop = FALSE]
 
     # create a subgraph - select the subset directly from the full graph
     top_names <- top_legislators$name
@@ -274,7 +294,7 @@ bill_to_network <- function(df, top_n = 20, use_all = FALSE, verbose = TRUE) {
       # show legislator ranking (if in top-N mode)
       if (!use_all) {
         cat("\nTop", top_n, "important legislators ranking:\n")
-        for (i in 1:nrow(selected_nodes)) {
+        for (i in seq_len(nrow(selected_nodes))) {
           leg <- selected_nodes[i, ]
           cat(i, ". ", leg$name,
               " (degree centrality: ", round(leg$degree_cent, 4),

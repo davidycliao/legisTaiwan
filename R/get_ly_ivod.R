@@ -10,7 +10,7 @@
 #' @param limit integer. Number of records per page (default: 20)
 #' @param term integer. Legislative term (e.g. 9)
 #' @param session_period integer. Session period
-#' @param show_progress logical. Whether to display progress bar (default: TRUE)
+#' @param show_progress logical. Whether to display progress information (default: TRUE)
 #'
 #' @return A list containing two components:
 #' \describe{
@@ -68,170 +68,40 @@
 #'
 #' @export
 #' @encoding UTF-8
-get_ly_ivod <- function(
-    page = 1,
-    limit = 20,
-    term = NULL,
-    session_period = NULL,
-    show_progress = TRUE
-) {
-  # Initialize progress
-  if(show_progress) {
-    cat(sprintf("\nFetching IVOD data...\n"))
-    pb <- txtProgressBar(min = 0, max = 100, style = 3)
-    setTxtProgressBar(pb, 20)
+get_ly_ivod <- function(page = 1, limit = 20, term = NULL,
+                        session_period = NULL, show_progress = TRUE) {
+  .ly_api_number(page, "page")
+  .ly_api_number(limit, "limit")
+  .ly_api_number(term, "term", optional = TRUE)
+  .ly_api_number(session_period, "session_period", optional = TRUE)
+  query <- list(page = page, limit = limit, "\u5c46" = term, "\u6703\u671f" = session_period)
+  if (show_progress) cat("Fetching IVOD records...\n")
+  data <- .ly_api_get("ivods", query)
+  duration <- function(record) {
+    value <- record[["\u5f71\u7247\u9577\u5ea6"]]
+    if (is.numeric(value)) return(as.integer(value))
+    .ly_api_field(record, "duration", "integer")
   }
-
-  # Base URL
-  base_url <- "https://ly.govapi.tw/ivod"
-
-  # Query parameters
-  query_params <- list(
-    page = page,
-    limit = limit,
-    term = term,
-    sessionPeriod = session_period
-  )
-
-  # Remove NULL values
-  query_params <- query_params[!sapply(query_params, is.null)]
-
-  # Update progress - API call
-  if(show_progress) {
-    setTxtProgressBar(pb, 40)
+  video_length <- function(record) {
+    seconds <- duration(record)
+    if (is.na(seconds)) return(.ly_api_field(record, c("\u5f71\u7247\u9577\u5ea6", "video_length")))
+    sprintf("%02d:%02d:%02d", seconds %/% 3600L,
+            (seconds %% 3600L) %/% 60L, seconds %% 60L)
   }
-
-  # Send GET request
-  response <- httr::GET(
-    base_url,
-    query = query_params
-  )
-
-  # Check response status
-  if (httr::status_code(response) != 200) {
-    if(show_progress) close(pb)
-    stop("API request failed with status code: ", httr::status_code(response))
+  meeting <- function(record, key, legacy, type = "character") {
+    value <- .ly_api_field(record[["\u6703\u8b70\u8cc7\u6599"]], key, type)
+    if (is.na(value)) value <- .ly_api_field(record, legacy, type)
+    value
   }
-
-  # Update progress - parsing
-  if(show_progress) {
-    setTxtProgressBar(pb, 60)
-  }
-
-  # Parse response
-  content <- httr::content(response, "text", encoding = "UTF-8")
-  data <- jsonlite::fromJSON(content, simplifyDataFrame = TRUE, flatten = TRUE)
-
-  # Extract metadata
-  metadata <- list(
-    total = data$total$value,
-    total_page = data$total_page,
-    current_page = data$page,
-    per_page = data$limit,
-    filters_used = query_params
-  )
-
-  # Update progress - data processing
-  if(show_progress) {
-    setTxtProgressBar(pb, 80)
-  }
-
-  # Create dataframe from the flattened data
-  if (length(data$ivods) > 0) {
-    ivods_df <- data.frame(
-      id = data$ivods[["id"]],
-      url = data$ivods[["url"]],
-      video_url = data$ivods[["video_url"]],
-      meeting_time = data$ivods[["\u6703\u8b70\u6642\u9593"]],
-      meeting_name = data$ivods[["\u6703\u8b70\u540d\u7a31"]],
-      type = data$ivods[["type"]],
-      date = data$ivods[["date"]],
-      start_time = data$ivods[["start_time"]],
-      end_time = data$ivods[["end_time"]],
-      duration = data$ivods[["duration"]],
-      video_length = data$ivods[["\u5f71\u7247\u9577\u5ea6"]],
-      meet_id = data$ivods[["meet.id"]],
-      meet_type = data$ivods[["meet.type"]],
-      term = data$ivods[["meet.term"]],
-      session_period = data$ivods[["meet.sessionPeriod"]],
-      stringsAsFactors = FALSE
-    )
-  } else {
-    # Empty dataframe
-    ivods_df <- data.frame(
-      id = character(),
-      url = character(),
-      video_url = character(),
-      meeting_time = character(),
-      meeting_name = character(),
-      type = character(),
-      date = character(),
-      start_time = character(),
-      end_time = character(),
-      duration = integer(),
-      video_length = character(),
-      meet_id = character(),
-      meet_type = character(),
-      term = integer(),
-      session_period = integer(),
-      stringsAsFactors = FALSE
-    )
-  }
-
-  # Update progress - complete
-  if(show_progress) {
-    setTxtProgressBar(pb, 100)
-    close(pb)
-
-    # Print summary
-    cat("\n\n")
-    cat("====== Retrieved Information ======\n")
-    cat("-----------------------------------\n")
-    cat(sprintf("Total IVOD Records: %d\n", metadata$total))
-    cat(sprintf("Page: %d of %d\n", metadata$current_page, metadata$total_page))
-    cat(sprintf("Records per page: %d\n", metadata$per_page))
-
-    if(nrow(ivods_df) > 0) {
-      # Add video type distribution
-      type_counts <- table(ivods_df$type)
-      cat("\nVideo Type Distribution:\n")
-      for(type_name in names(type_counts)) {
-        if(!is.na(type_name)) {
-          cat(sprintf(" %s: %d\n", type_name, type_counts[type_name]))
-        }
-      }
-
-      # Add meeting type distribution
-      meet_type_counts <- table(ivods_df$meet_type)
-      cat("\nMeeting Type Distribution:\n")
-      for(type_name in names(meet_type_counts)) {
-        if(!is.na(type_name)) {
-          cat(sprintf(" %s: %d\n", type_name, meet_type_counts[type_name]))
-        }
-      }
-
-      # Add term distribution if available
-      if(any(!is.na(ivods_df$term))) {
-        term_counts <- table(ivods_df$term)
-        cat("\nTerm Distribution:\n")
-        for(t in sort(as.numeric(names(term_counts)))) {
-          cat(sprintf(" Term %d: %d\n", t, term_counts[as.character(t)]))
-        }
-      }
-
-      # Add video duration statistics
-      if(any(!is.na(ivods_df$duration))) {
-        cat("\nVideo Duration Statistics:\n")
-        cat(sprintf(" Average: %.1f minutes\n", mean(ivods_df$duration, na.rm = TRUE) / 60))
-        cat(sprintf(" Min: %.1f minutes\n", min(ivods_df$duration, na.rm = TRUE) / 60))
-        cat(sprintf(" Max: %.1f minutes\n", max(ivods_df$duration, na.rm = TRUE) / 60))
-      }
-    }
-    cat("===================================\n")
-  }
-
-  return(list(
-    metadata = metadata,
-    ivods = ivods_df
-  ))
+  records <- .ly_api_rows(.ly_api_records(data, "ivods", list(c("IVOD_ID", "id"))), list(
+    id = c("IVOD_ID", "id"), url = c("IVOD_URL", "url"), video_url = "video_url",
+    meeting_time = c("\u6703\u8b70\u6642\u9593", "meeting_time"), meeting_name = c("\u6703\u8b70\u540d\u7a31", "meeting_name"),
+    type = c("\u5f71\u7247\u7a2e\u985e", "type"), date = c("\u65e5\u671f", "date"),
+    start_time = c("\u958b\u59cb\u6642\u9593", "start_time"), end_time = c("\u7d50\u675f\u6642\u9593", "end_time"),
+    duration = duration, video_length = video_length,
+    meet_id = function(x) meeting(x, "\u6703\u8b70\u4ee3\u78bc", "meet.id"),
+    meet_type = function(x) meeting(x, "\u7a2e\u985e", "meet.type"),
+    term = function(x) meeting(x, "\u5c46", "meet.term", "integer"),
+    session_period = function(x) meeting(x, "\u6703\u671f", "meet.sessionPeriod", "integer")))
+  list(metadata = .ly_api_metadata(data, query), ivods = records)
 }

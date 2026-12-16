@@ -33,7 +33,7 @@ A list containing:
 \describe{
 \item{term}{Term number}
 \item{count}{Total meetings}
-\item{minutes_ratio}{Percentage of meetings with minutes}
+\item{minutes_ratio}{Percentage of meetings with minutes; NA when the meeting count is zero or missing}
 \item{last_meeting_date}{Formatted date of last meeting}
 }
 }
@@ -47,7 +47,7 @@ between total meetings and available meeting minutes.
 \examples{
 \dontrun{
 # Get statistics and analyze meetings
-stats <- get_ly_stat()
+stats <- get_tly_stat()
 meeting_analysis <- analyze_meetings(stats)
 
 # View the plot

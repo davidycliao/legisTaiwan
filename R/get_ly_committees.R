@@ -96,7 +96,7 @@ get_ly_committee_meets <- function(
 
   query_params <- list(
     page = page,
-    per_page = per_page,
+    limit = per_page,
     "\u5c46" = term,
     "\u6703\u671f" = session,
     "\u6703\u8b70\u4ee3\u78bc" = meeting_code,
@@ -132,7 +132,13 @@ get_ly_committee_meets <- function(
   }
 
   content <- httr::content(response, "text", encoding = "UTF-8")
-  data <- jsonlite::fromJSON(content, simplifyVector = FALSE)
+  data <- tryCatch(
+    .ly_api_check_data(jsonlite::fromJSON(content, simplifyVector = FALSE)),
+    error = function(e) {
+      if (show_progress) close(pb)
+      stop(e)
+    }
+  )
 
   # Process meetings
   if (length(data$meets) > 0) {
@@ -169,6 +175,17 @@ get_ly_committee_meets <- function(
         content <- meet[["\u6703\u8b70\u8cc7\u6599"]][[1]][["\u6703\u8b70\u4e8b\u7531"]]
       }
 
+      # Optional nested values may be absent even when meeting data exists.
+      meeting_data <- if (length(meet[["\u6703\u8b70\u8cc7\u6599"]]) > 0) {
+        meet[["\u6703\u8b70\u8cc7\u6599"]][[1]]
+      } else {
+        list()
+      }
+      meeting_value <- function(field) {
+        value <- unlist(meeting_data[[field]])
+        if (length(value) > 0) paste(value, collapse = ", ") else NA_character_
+      }
+
       # Create data frame row
       data.frame(
         "\u6703\u8b70\u540d\u7a31" = if (!is.null(meet$name)) meet$name else NA_character_,
@@ -177,10 +194,8 @@ get_ly_committee_meets <- function(
         "\u5c46\u671f" = as.integer(if (!is.null(meet[["\u5c46"]])) meet[["\u5c46"]] else NA),
         "\u6703\u671f" = as.integer(if (!is.null(meet[["\u6703\u671f"]])) meet[["\u6703\u671f"]] else NA),
         "\u6703\u6b21" = as.integer(if (!is.null(meet[["\u6703\u6b21"]])) meet[["\u6703\u6b21"]] else NA),
-        "\u5730\u9ede" = if (!is.null(meet[["\u6703\u8b70\u8cc7\u6599"]]) && length(meet[["\u6703\u8b70\u8cc7\u6599"]]) > 0)
-          meet[["\u6703\u8b70\u8cc7\u6599"]][[1]][["\u6703\u8b70\u5730\u9ede"]] else NA_character_,
-        "\u53ec\u59d4" = if (!is.null(meet[["\u6703\u8b70\u8cc7\u6599"]]) && length(meet[["\u6703\u8b70\u8cc7\u6599"]]) > 0)
-          meet[["\u6703\u8b70\u8cc7\u6599"]][[1]][["\u59d4\u54e1\u6703\u53ec\u96c6\u59d4\u54e1"]] else NA_character_,
+        "\u5730\u9ede" = meeting_value("\u6703\u8b70\u5730\u9ede"),
+        "\u53ec\u59d4" = meeting_value("\u59d4\u54e1\u6703\u53ec\u96c6\u59d4\u54e1"),
         "\u51fa\u5e2d\u59d4\u54e1" = attending_str,
         "\u6703\u8b70\u65e5\u671f" = if (length(meet[["\u65e5\u671f"]]) > 0) paste(meet[["\u65e5\u671f"]], collapse = ", ") else NA_character_,
         "\u6703\u8b70\u5167\u5bb9" = content,

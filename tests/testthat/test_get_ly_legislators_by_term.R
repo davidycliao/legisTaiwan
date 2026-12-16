@@ -1,55 +1,46 @@
-test_that("get_ly_legislators_by_term basic functionality", {
-  # Test basic retrieval
-  results <- get_ly_legislators_by_term(term = 9, limit = 5)
-
-  # Test return structure
-  expect_type(results, "list")
-  expect_named(results, c("metadata", "legislators"))
-  expect_s3_class(results$legislators, "data.frame")
+test_that("legislator lists use the plural v2 endpoint and Chinese term filter", {
+  calls <- local_ly_api_fixture("legislators")
+  result <- get_ly_legislators_by_term(9, limit = 1, show_progress = FALSE)
+  expect_equal(calls$requests[[1]]$url, "https://ly.govapi.tw/v2/legislators")
+  expect_equal(calls$requests[[1]]$query, list(page = 1, limit = 1, "\u5c46" = 9))
+  expect_named(result, c("metadata", "legislators"))
+  expect_equal(result$metadata$total, 128)
+  expect_equal(result$metadata$per_page, 1)
+  expect_equal(result$legislators$name, "\u738b\u91d1\u5e73")
+  expect_identical(result$legislators$term, 9L)
+  expect_equal(result$legislators$party, "\u4e2d\u570b\u570b\u6c11\u9ee8")
 })
 
-test_that("get_ly_legislators_by_term parameter validation", {
-  # Test missing term
-  expect_error(get_ly_legislators_by_term())
-
-  # Test invalid term type
-  expect_error(get_ly_legislators_by_term(term = "9"))
-
-  # Test invalid term value
-  # expect_error(get_ly_legislators_by_term(term = -1))
+test_that("legislator pagination is forwarded and returned without alteration", {
+  calls <- local_ly_api_fixture("legislators", transform = function(data, query) {
+    data$page <- query$page
+    data$limit <- query$limit
+    data$legislators[[1]][["\u59d4\u54e1\u59d3\u540d"]] <- paste0("Legislator ", query$page)
+    data
+  })
+  a <- get_ly_legislators_by_term(9, page = 1, limit = 3, show_progress = FALSE)
+  b <- get_ly_legislators_by_term(9, page = 2, limit = 3, show_progress = FALSE)
+  expect_equal(a$metadata$current_page, 1)
+  expect_equal(b$metadata$current_page, 2)
+  expect_equal(calls$requests[[2]]$query$page, 2)
+  expect_false(identical(a$legislators$name, b$legislators$name))
 })
 
-test_that("get_ly_legislators_by_term metadata structure", {
-  results <- get_ly_legislators_by_term(term = 9, limit = 5)
-
-  # Check metadata components
-  expect_named(
-    results$metadata,
-    c("total", "total_page", "current_page", "per_page")
-  )
-
-  # Check metadata types
-  expect_type(results$metadata$total, "integer")
-  expect_type(results$metadata$total_page, "integer")
-  expect_equal(results$metadata$per_page, 5)
+test_that("legislator lists return a typed empty frame", {
+  local_ly_api_fixture("legislators", transform = function(data, query) {
+    data$total <- 0L; data$total_page <- 0L; data$legislators <- list(); data
+  })
+  result <- get_ly_legislators_by_term(999, show_progress = FALSE)
+  expect_equal(result$metadata$total, 0L)
+  expect_equal(nrow(result$legislators), 0L)
+  expect_type(result$legislators$term, "integer")
+  expect_type(result$legislators$name, "character")
 })
 
-test_that("get_ly_legislators_by_term pagination", {
-  # Get two consecutive pages
-  page1 <- get_ly_legislators_by_term(term = 9, page = 1, limit = 3)
-  page2 <- get_ly_legislators_by_term(term = 9, page = 2, limit = 3)
-
-  # Check pagination metadata
-  expect_equal(page1$metadata$current_page, 1)
-  expect_equal(page2$metadata$current_page, 2)
-
-  # Check row counts
-  expect_equal(nrow(page1$legislators), 3)
-  expect_equal(nrow(page2$legislators), 3)
-
-  # Check different content
-  expect_false(identical(
-    page1$legislators[1,],
-    page2$legislators[1,]
-  ))
+test_that("legislator list parameter validation rejects invalid pagination", {
+  local_mocked_bindings(GET = function(...) stop("Unexpected HTTP"), .package = "httr")
+  expect_error(get_ly_legislators_by_term(), "term parameter is required")
+  expect_error(get_ly_legislators_by_term("9"), "term must be numeric")
+  expect_error(get_ly_legislators_by_term(9, page = 0), "positive integer")
+  expect_error(get_ly_legislators_by_term(9, limit = Inf), "positive integer")
 })

@@ -18,13 +18,13 @@ get_ly_committees_type(
 
 \item{per_page}{integer. Number of items per page (default: 20)}
 
-\item{type}{string. Committee type. The API expects the Chinese-language
-category name, e.g.:
-\itemize{
-\item Standing Committee
-\item Special Committee
-\item Former Committee Names before Reform
-}}
+\item{type}{NULL, a numeric category code, or a character category label.
+Codes are 1 (Standing Committee), 2 (Special Committee), and
+3 (Former Committee Names before Reform). The corresponding Chinese labels
+returned in the committee category column are also accepted. English labels
+are matched without regard to case; surrounding spaces are ignored.
+NULL retrieves all categories. Labels are converted to numeric API filters;
+returned committee category labels are unchanged.}
 
 \item{code}{integer. Committee code number}
 
@@ -93,13 +93,13 @@ Committee codes and their corresponding names:
 \examples{
 \dontrun{
 # Fetch all standing committees
-committees <- fetch_ly_committees(type = "Standing Committee")  # in Chinese
+committees <- get_ly_committees_type(type = "Standing Committee")
 
 # Get details for a specific committee by code
-interior_committee <- fetch_ly_committees(code = 15)
+interior_committee <- get_ly_committees_type(code = 15)
 
 # Fetch multiple pages of committee data
-all_committees <- fetch_ly_committees(page = 1, per_page = 50)
+all_committees <- get_ly_committees_type(page = 1, per_page = 50)
 }
 
 }
