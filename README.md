@@ -7,8 +7,7 @@
 [![R-CMD-check](https://github.com/davidycliao/legisTaiwan/actions/workflows/R-CMD-check.yaml/badge.svg?branch=0.2.2)](https://github.com/davidycliao/legisTaiwan/actions/workflows/R-CMD-check.yaml?query=branch%3A0.2.2)
 [![testthat](https://github.com/davidycliao/legisTaiwan/actions/workflows/testthat.yaml/badge.svg?branch=0.2.2)](https://github.com/davidycliao/legisTaiwan/actions/workflows/testthat.yaml?query=branch%3A0.2.2)
 [![Test coverage](https://github.com/davidycliao/legisTaiwan/actions/workflows/test-coverage.yaml/badge.svg?branch=0.2.2)](https://github.com/davidycliao/legisTaiwan/actions/workflows/test-coverage.yaml?query=branch%3A0.2.2)
-
-Website (`master`): [![pkgdown](https://github.com/davidycliao/legisTaiwan/actions/workflows/pkgdown.yaml/badge.svg?branch=master)](https://github.com/davidycliao/legisTaiwan/actions/workflows/pkgdown.yaml?query=branch%3Amaster)
+[![pkgdown](https://github.com/davidycliao/legisTaiwan/actions/workflows/pkgdown.yaml/badge.svg?branch=master)](https://github.com/davidycliao/legisTaiwan/actions/workflows/pkgdown.yaml?query=branch%3Amaster)
 
 [![CodeFactor](https://www.codefactor.io/repository/github/davidycliao/legistaiwan/badge)](https://www.codefactor.io/repository/github/davidycliao/legistaiwan)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.14788364.svg)](https://doi.org/10.5281/zenodo.14788364)
